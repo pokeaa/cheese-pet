@@ -1,0 +1,32 @@
+# ===== 起司桌寵 .gitignore =====
+# 本機排除：調試廢棄產物（排查 WorkBuddy 旅行 API 時產生）
+wb_app_asar/
+wb_js/
+regen/
+review_contact_sheets/
+captured_requests.json
+probe_travel*.py
+capture_travel_api.py
+
+# AI 生圖源檔（已轉為精靈，源圖不入庫）
+generated-images/
+
+# WorkBuddy agent 工作數據（含個人記憶/自動化）
+.workbuddy/
+
+# 系統/依賴
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# npm 快取（安裝時產生，體積大）
+pet/.npmcache/
+
+# 早期備援素材（已被 pet/sprites/ 取代，體積大且冗餘）
+pet/assets/
+
+# 診斷 / 廢棄腳本（排查積分 API 與技能打包時產生）
+cheese-pet-pose-addon.zip
+wb_cli.py
+wb_meter_snapshot.html

@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>起司的小屋 🐱</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    user-select:none;-webkit-user-select:none;color:#5b4a55}
+  /* 房间背景：渐变天空 + 地板 */
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #fff7fb 0%, transparent 60%),
+      linear-gradient(180deg,#fef0f7 0%, #fff6e9 55%, #f3e7d6 56%, #ead7bf 100%);
+  }
+  .room{position:fixed;inset:0;overflow:hidden}
+  /* 装饰：漂浮爱心 / 星星 */
+  .deco{position:absolute;font-size:18px;opacity:.55;animation:float 9s linear infinite;pointer-events:none}
+  .deco.s2{font-size:14px;opacity:.4;animation-duration:13s}
+  .deco.s3{font-size:22px;opacity:.35;animation-duration:16s}
+  @keyframes float{
+    0%{transform:translateY(110vh) rotate(0)}
+    100%{transform:translateY(-15vh) rotate(360deg)}
+  }
+  /* 标题 */
+  .title{position:absolute;top:18px;left:22px;z-index:20;font-size:18px;font-weight:600;letter-spacing:.5px;
+    background:rgba(255,255,255,.7);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;
+    box-shadow:0 4px 14px rgba(180,140,160,.15)}
+  .title small{font-weight:400;opacity:.7;margin-left:6px}
+  .mood{position:absolute;top:18px;right:22px;z-index:20;font-size:14px;
+    background:rgba(255,255,255,.7);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;
+    box-shadow:0 4px 14px rgba(180,140,160,.15);min-width:120px;text-align:center}
+  .mood b{color:#e07a8a}
+
+  /* 猫咪 */
+  .pet-wrap{position:absolute;z-index:10;width:240px;height:230px;will-change:transform,left,top;cursor:grab}
+  .pet-wrap.dragging{cursor:grabbing}
+  .pet-wrap.facing-left .pet-inner{transform:scaleX(-1)}
+  .pet-inner{position:absolute;inset:0;background-repeat:no-repeat;background-position:center bottom;
+    background-size:contain;transition:transform .15s ease, filter .25s ease;
+    transform-origin:center bottom;animation:breathe 3.4s ease-in-out infinite}
+  .pet-wrap.sleep .pet-inner{filter:brightness(.9) saturate(.85)}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+  .shadow{position:absolute;left:50%;bottom:-6px;width:78%;height:18px;transform:translateX(-50%);
+    background:radial-gradient(ellipse at center, rgba(120,90,70,.28), transparent 70%);pointer-events:none}
+  .pet-wrap.lifted .shadow{transform:translateX(-50%) scale(.55);opacity:.55}
+  .pet-wrap.pop .pet-inner{animation:pop .35s ease}
+  @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+  /* 对话气泡 */
+  .bubble{position:absolute;left:50%;transform:translateX(-50%);
+    background:#fff;border-radius:16px;padding:8px 14px;font-size:15px;color:#5b4a55;
+    box-shadow:0 6px 18px rgba(180,140,160,.25);white-space:nowrap;opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;z-index:30}
+  .bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .bubble::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);
+    border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+  .pet-wrap.facing-left .bubble{transform:translateX(-50%) scaleX(-1)}
+  .pet-wrap.facing-left .bubble.show{transform:translateX(-50%) translateY(0) scaleX(-1)}
+
+  /* 粒子 */
+  .particle{position:absolute;pointer-events:none;font-size:22px;z-index:25;animation:pup 1.6s ease-out forwards}
+  @keyframes pup{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),-90px) scale(1.2) rotate(20deg)}}
+  .z{position:absolute;font-weight:700;color:#9b8aa0;pointer-events:none;animation:zup 1.8s ease-out forwards}
+  @keyframes zup{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(40px,-120px) scale(1.3)}}
+
+  /* 工具栏 */
+  .toolbar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;display:flex;gap:8px;
+    background:rgba(255,255,255,.78);backdrop-filter:blur(10px);padding:8px 10px;border-radius:999px;
+    box-shadow:0 8px 24px rgba(180,140,160,.2);flex-wrap:wrap;max-width:94vw;justify-content:center}
+  .toolbar button{appearance:none;border:0;cursor:pointer;font:inherit;font-size:14px;color:#5b4a55;
+    background:#fff;padding:7px 12px;border-radius:999px;transition:transform .1s ease, background .15s ease;
+    box-shadow:0 2px 6px rgba(180,140,160,.12)}
+  .toolbar button:hover{background:#ffe9f0;transform:translateY(-1px)}
+  .toolbar button:active{transform:translateY(0) scale(.97)}
+  .toolbar .sep{width:1px;background:#e6d4d9;margin:2px 4px}
+  .toolbar .size.active{background:#ffd5e0}
+  .toolbar .hint{font-size:12px;color:#9b8aa0;align-self:center;margin:0 4px}
+
+  /* 鼠标光标下的高亮 */
+  .pet-wrap:hover .pet-inner{filter:drop-shadow(0 6px 10px rgba(180,140,160,.25))}
+
+  /* 房间里的窗户/云 */
+  .cloud{position:absolute;color:#fff;opacity:.7;font-size:34px;animation:drift 30s linear infinite;pointer-events:none}
+  @keyframes drift{0%{transform:translateX(-10vw)}100%{transform:translateX(110vw)}}
+</style>
+</head>
+<body>
+<div class="room" id="room">
+
+  <div class="title">起司的小屋 🐱 <small>short-legged calico</small></div>
+  <div class="mood">心情：<b id="moodText">开心</b></div>
+
+  <div class="cloud" style="top:8%;animation-delay:-5s">☁️</div>
+  <div class="cloud" style="top:18%;font-size:26px;animation-delay:-20s">☁️</div>
+
+  <!-- 装饰漂浮元素（动态注入） -->
+  <div id="decoLayer"></div>
+
+  <!-- 猫咪 -->
+  <div class="pet-wrap" id="pet" style="left:50%;top:60%">
+    <div class="pet-inner" id="petInner"></div>
+    <div class="shadow"></div>
+    <div class="bubble" id="bubble">喵~</div>
+  </div>
+
+  <!-- 工具栏 -->
+  <div class="toolbar" id="toolbar">
+    <button data-act="feed">🍚 喂食</button>
+    <button data-act="pet">💕 撸猫</button>
+    <button data-act="sleep">😴 睡觉</button>
+    <button data-act="wake">⏰ 摇醒</button>
+    <button data-act="love">💖 比心</button>
+    <span class="sep"></span>
+    <button class="size" data-size="0.75">小</button>
+    <button class="size active" data-size="1">中</button>
+    <button class="size" data-size="1.3">大</button>
+    <span class="sep"></span>
+    <button data-act="reset">↺ 归位</button>
+    <span class="hint">提示：拖动起司 · 单击抚摸 · 双击喂食 · 键盘 Space 比心 / F 喂食 / S 睡觉 / W 摇醒</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STATES = {
+    idle:'sprites/cheese_idle.png',
+    happy:'sprites/cheese_happy.png',
+    love:'sprites/cheese_love.png',
+    angry:'sprites/cheese_angry.png',
+    surprise:'sprites/cheese_surprise.png',
+    eat:'sprites/cheese_eat.png',
+    sleep:'sprites/cheese_sleep.png',
+    roll:'sprites/cheese_roll.png',
+    hang:'sprites/cheese_hang.png',
+  };
+  const MOOD_LABEL = {idle:'发呆',happy:'开心',love:'比心',angry:'生气',surprise:'惊讶',eat:'干饭',sleep:'睡觉',roll:'打滚',hang:'被拎起',walk:'散步'};
+  const TALK = [
+    '喵~','今天也要加油呀','在想小鱼干...','主人主人~','摸摸我嘛',
+    '窗外有鸟!','好无聊哦','困了...','起司在此!','嘿嘿~',
+    '一起玩吗?','想喝奶奶','发呆 ing','心情 nice',
+  ];
+  const PET_LINES = ['好舒服~ 继续!','再摸一下~','喵呜~ 好喜欢','蹭蹭你~','咕噜咕噜~'];
+  const FEED_LINES = ['好吃好吃!','谢谢主人~','咔嚓咔嚓~','饱饱的~','还要还要!'];
+  const WAKE_LINES_SLEEP = ['啊?! 我再眯会儿...','嗯... 5分钟...','ZZZ... 啥?'];
+  const WAKE_LINES_AWAKE = ['人家在玩呢!','别打扰我!','哼!'];
+  const LOVE_LINES = ['爱你哟 ♥','比心 ♥','你是最好的~','mua~'];
+
+  // 预加载
+  const imgs = {};
+  for (const k in STATES){ const im=new Image(); im.src=STATES[k]; imgs[k]=im; }
+
+  const pet = document.getElementById('pet');
+  const petInner = document.getElementById('petInner');
+  const bubble = document.getElementById('bubble');
+  const moodText = document.getElementById('moodText');
+  const room = document.getElementById('room');
+  const decoLayer = document.getElementById('decoLayer');
+  const toolbar = document.getElementById('toolbar');
+
+  // 尺寸基准（中等）：宽 240 高 230
+  const BASE_W = 240, BASE_H = 230;
+  let scale = 1;
+  function applySize(){
+    scale = Math.round(scale*10)/10;
+    scale = Math.min(2.2, Math.max(0.5, scale));
+    pet.style.width = (BASE_W*scale)+'px';
+    pet.style.height = (BASE_H*scale)+'px';
+  }
+  applySize();
+  // 滚轮缩放
+  pet.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    scale += e.deltaY < 0 ? 0.1 : -0.1;
+    applySize();
+  }, { passive:false });
+
+  // 状态
+  let mood = 'idle';
+  let facing = 1; // 1 右，-1 左
+  let walkAnim = null, walkDir = 0, walkStart = 0, walkDur = 0;
+  let moodTimer = null, sleepTimer = null, talkTimer = null, autoTimer = null;
+  let busy = false; // 用户操作期间暂停自动
+
+  function setMood(m, holdMs = 0){
+    mood = m;
+    if (STATES[m]) petInner.style.backgroundImage = `url("${STATES[m]}")`;
+    moodText.textContent = MOOD_LABEL[m] || m;
+    if (m === 'sleep') pet.classList.add('sleep'); else pet.classList.remove('sleep');
+    // 弹一下
+    pet.classList.remove('pop'); void pet.offsetWidth; pet.classList.add('pop');
+    clearTimeout(moodTimer);
+    if (holdMs > 0) moodTimer = setTimeout(() => { if (mood === m) setMood('idle'); }, holdMs);
+  }
+
+  function say(text, ms = 2200){
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(bubble._t);
+    bubble._t = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+
+  function burst(n, emoji, spread = 60){
+    const r = pet.getBoundingClientRect();
+    const cx = r.left + r.width/2, cy = r.top + r.height*0.5;
+    for (let i=0;i<n;i++){
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = emoji;
+      const ang = (Math.random()*Math.PI*2);
+      const dist = spread + Math.random()*30;
+      p.style.setProperty('--dx', Math.cos(ang)*dist + 'px');
+      p.style.left = (cx + (Math.random()-.5)*40 - 12) + 'px';
+      p.style.top = (cy + (Math.random()-.5)*20 - 12) + 'px';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1700);
+    }
+  }
+  function zFloat(){
+    const r = pet.getBoundingClientRect();
+    for (let i=0;i<3;i++){
+      const z = document.createElement('div');
+      z.className = 'z';
+      z.textContent = 'Z' + (i? (i===1?'z':'Z'):'');
+      z.style.left = (r.right - 10) + 'px';
+      z.style.top = (r.top + 10 + i*8) + 'px';
+      z.style.fontSize = (18 + i*4) + 'px';
+      z.style.animationDelay = (i*0.3) + 's';
+      document.body.appendChild(z);
+      setTimeout(() => z.remove(), 2200);
+    }
+  }
+
+  // 眨眼：把整只猫快速压扁再弹回，模拟闭眼瞬间
+  let blinkT = null;
+  function blink(){
+    if (mood !== 'idle' || dragging || busy || walkAnim) return;
+    const flip = facing === -1 ? 'scaleX(-1) ' : '';
+    petInner.style.transition = 'transform 60ms ease';
+    petInner.style.animation = 'none';
+    petInner.style.transform = flip + 'scaleY(0.08)';
+    blinkT = setTimeout(() => {
+      petInner.style.transition = 'transform 150ms ease';
+      petInner.style.transform = flip + 'scale(1,1)';
+      blinkT = setTimeout(() => {
+        petInner.style.animation = '';
+        petInner.style.transition = '';
+        petInner.style.transform = '';
+        blinkT = null;
+      }, 160);
+    }, 90);
+  }
+  function scheduleBlink(){
+    setTimeout(() => {
+      blink();
+      scheduleBlink();
+    }, 2600 + Math.random()*3500);
+  }
+  scheduleBlink();
+
+  // 位置
+  function placeInitial(){
+    const w = pet.offsetWidth, h = pet.offsetHeight;
+    pet.style.left = (window.innerWidth/2 - w/2) + 'px';
+    pet.style.top = (window.innerHeight*0.62 - h/2) + 'px';
+  }
+  placeInitial();
+  window.addEventListener('resize', () => {
+    // 保持在屏幕内
+    const r = pet.getBoundingClientRect();
+    if (r.left < 0) pet.style.left = '8px';
+    if (r.top < 0) pet.style.top = '8px';
+    if (r.right > window.innerWidth) pet.style.left = (window.innerWidth - r.width - 8) + 'px';
+    if (r.bottom > window.innerHeight) pet.style.top = (window.innerHeight - r.height - 8) + 'px';
+  });
+
+  // 拖拽
+  let dragging = false, dragMoved = false, dragOffX = 0, dragOffY = 0, dragStartX = 0, dragStartY = 0, downTime = 0;
+  pet.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const r = pet.getBoundingClientRect();
+    dragOffX = e.clientX - r.left; dragOffY = e.clientY - r.top;
+    dragStartX = e.clientX; dragStartY = e.clientY; dragMoved = false; downTime = Date.now();
+    dragging = true; pet.classList.add('dragging','lifted');
+    setMood('hang'); // 被拎起来
+  });
+  document.addEventListener('mousemove', (e) => {
+    // 猫咪面向鼠标
+    if (!dragging){
+      const r = pet.getBoundingClientRect();
+      const cx = r.left + r.width/2;
+      const f = (e.clientX < cx) ? -1 : 1;
+      if (f !== facing && mood === 'idle'){ facing = f; pet.classList.toggle('facing-left', facing===-1); }
+    }
+    if (!dragging) return;
+    const nx = e.clientX - dragOffX, ny = e.clientY - dragOffY;
+    if (Math.abs(e.clientX - dragStartX) > 4 || Math.abs(e.clientY - dragStartY) > 4) dragMoved = true;
+    pet.style.left = Math.max(0, Math.min(window.innerWidth - pet.offsetWidth, nx)) + 'px';
+    pet.style.top  = Math.max(0, Math.min(window.innerHeight - pet.offsetHeight, ny)) + 'px';
+  });
+  document.addEventListener('mouseup', (e) => {
+    if (!dragging) return;
+    dragging = false; pet.classList.remove('dragging');
+    pet.classList.remove('lifted');
+    // 落回地板（按底边贴到地面）
+    const r = pet.getBoundingClientRect();
+    const floorY = window.innerHeight*0.78;
+    const dy = floorY - r.bottom;
+    if (Math.abs(dy) > 2){
+      const cur = parseFloat(pet.style.top)||0;
+      pet.style.top = (cur + dy) + 'px';
+    }
+    // 点击/双击判断
+    const dt = Date.now() - downTime;
+    if (!dragMoved && dt < 400){
+      // 单击 = 撸猫
+      if (clickCount++ === 0) clickTimer = setTimeout(() => { clickCount = 0; doPet(); }, 260);
+    } else {
+      clickCount = 0; clearTimeout(clickTimer);
+      setMood('idle'); // 拖完放下
+    }
+  });
+  pet.addEventListener('dblclick', (e) => { e.preventDefault(); doFeed(); });
+
+  // 触摸支持（单点）
+  pet.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    const r = pet.getBoundingClientRect();
+    dragOffX = t.clientX - r.left; dragOffY = t.clientY - r.top;
+    dragStartX = t.clientX; dragStartY = t.clientY; dragMoved = false; downTime = Date.now();
+    dragging = true; pet.classList.add('dragging','lifted');
+  }, {passive:true});
+  document.addEventListener('touchmove', (e) => {
+    if (!dragging) return;
+    const t = e.touches[0];
+    const nx = t.clientX - dragOffX, ny = t.clientY - dragOffY;
+    if (Math.abs(t.clientX - dragStartX) > 6 || Math.abs(t.clientY - dragStartY) > 6) dragMoved = true;
+    pet.style.left = Math.max(0, Math.min(window.innerWidth - pet.offsetWidth, nx)) + 'px';
+    pet.style.top  = Math.max(0, Math.min(window.innerHeight - pet.offsetHeight, ny)) + 'px';
+  }, {passive:true});
+  document.addEventListener('touchend', () => {
+    if (!dragging) return;
+    dragging = false; pet.classList.remove('dragging','lifted');
+    const r = pet.getBoundingClientRect();
+    const floorY = window.innerHeight*0.78;
+    const dy = floorY - r.bottom;
+    if (Math.abs(dy) > 2){ const cur = parseFloat(pet.style.top)||0; pet.style.top = (cur + dy)+'px'; }
+  });
+
+  let clickCount = 0, clickTimer = null;
+
+  // 动作
+  function doPet(){
+    busy = true;
+    setMood('happy', 1000);
+    setTimeout(() => setMood('love', 1400), 1000);
+    burst(8, '💕');
+    say(PET_LINES[Math.floor(Math.random()*PET_LINES.length)]);
+    setTimeout(() => busy = false, 2600);
+  }
+  function doFeed(){
+    busy = true;
+    setMood('eat', 4200);
+    burst(6, '🍪', 40);
+    say(FEED_LINES[Math.floor(Math.random()*FEED_LINES.length)], 3000);
+    setTimeout(() => { setMood('happy', 1200); burst(4,'💕'); }, 4300);
+    setTimeout(() => { busy = false; }, 5800);
+  }
+  function doSleep(){
+    if (mood === 'sleep'){ say('已经在睡啦~'); return; }
+    busy = true;
+    setMood('sleep', 0);
+    zFloat();
+    say('ZZZ...', 1800);
+    const zint = setInterval(zFloat, 2200);
+    sleepTimer = setTimeout(() => {
+      clearInterval(zint);
+      setMood('surprise', 700);
+      say('醒啦醒啦~', 1600);
+      setTimeout(() => { busy = false; }, 900);
+    }, 6500 + Math.random()*3000);
+  }
+  function doWake(){
+    busy = true;
+    if (mood === 'sleep'){
+      clearTimeout(sleepTimer);
+      setMood('surprise', 800);
+      say(WAKE_LINES_SLEEP[Math.floor(Math.random()*WAKE_LINES_SLEEP.length)]);
+      setTimeout(() => busy = false, 1000);
+    } else {
+      setMood('angry', 1300);
+      say(WAKE_LINES_AWAKE[Math.floor(Math.random()*WAKE_LINES_AWAKE.length)]);
+      setTimeout(() => busy = false, 1500);
+    }
+  }
+  function doLove(){
+    busy = true;
+    setMood('love', 1500);
+    burst(10, '💖', 80);
+    say(LOVE_LINES[Math.floor(Math.random()*LOVE_LINES.length)]);
+    setTimeout(() => busy = false, 1700);
+  }
+  function doReset(){
+    placeInitial();
+    facing = 1; pet.classList.remove('facing-left');
+    setMood('idle'); say('归位啦~');
+  }
+
+  // 走路
+  function startWalk(dir, dur){
+    if (walkAnim) cancelAnimationFrame(walkAnim);
+    walkDir = dir; walkStart = performance.now(); walkDur = dur;
+    if (dir < 0) { facing = -1; pet.classList.add('facing-left'); }
+    else { facing = 1; pet.classList.remove('facing-left'); }
+    setMood('idle'); // 用 idle 图，flip 表示方向
+    moodText.textContent = '散步';
+    const startLeft = parseFloat(pet.style.left) || 0;
+    const baseTop = parseFloat(pet.style.top) || 0;
+    const speed = 40; // px/s
+    function step(now){
+      const t = (now - walkStart)/1000;
+      if (t >= dur/1000){ walkAnim = null; moodText.textContent = MOOD_LABEL[mood]; return; }
+      const x = startLeft + dir * speed * t;
+      const bx = Math.sin(t*8)*4; // 弹跳
+      pet.style.left = Math.max(8, Math.min(window.innerWidth - pet.offsetWidth - 8, x)) + 'px';
+      pet.style.top = (baseTop - bx) + 'px';
+      walkAnim = requestAnimationFrame(step);
+    }
+    walkAnim = requestAnimationFrame(step);
+  }
+  function stopWalk(){ if (walkAnim){ cancelAnimationFrame(walkAnim); walkAnim = null; } }
+
+  // 工具栏
+  toolbar.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.size){ scale = parseFloat(b.dataset.size); applySize();
+      toolbar.querySelectorAll('.size').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+      placeInitial(); return;
+    }
+    stopWalk();
+    const act = b.dataset.act;
+    if (act==='feed') doFeed();
+    else if (act==='pet') doPet();
+    else if (act==='sleep') doSleep();
+    else if (act==='wake') doWake();
+    else if (act==='love') doLove();
+    else if (act==='reset') doReset();
+  });
+
+  // 键盘
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    stopWalk();
+    if (e.code === 'Space'){ e.preventDefault(); doLove(); }
+    else if (e.key === 'f' || e.key === 'F') doFeed();
+    else if (e.key === 's' || e.key === 'S') doSleep();
+    else if (e.key === 'w' || e.key === 'W') doWake();
+    else if (e.key === 'r' || e.key === 'R') doReset();
+  });
+
+  // 随机说话
+  function scheduleTalk(){
+    const delay = 7000 + Math.random()*7000;
+    talkTimer = setTimeout(() => {
+      if (!busy && mood === 'idle'){
+        say(TALK[Math.floor(Math.random()*TALK.length)], 2400);
+        // 偶尔换个表情
+        if (Math.random() < 0.35){
+          const opts = ['happy','love','surprise','roll'];
+          const m = opts[Math.floor(Math.random()*opts.length)];
+          const hold = m==='roll' ? 1500 : 1100;
+          setMood(m, hold);
+        }
+      }
+      scheduleTalk();
+    }, delay);
+  }
+  scheduleTalk();
+
+  // 自动行为
+  function scheduleAuto(){
+    autoTimer = setTimeout(() => {
+      if (!busy && mood === 'idle' && !walkAnim){
+        const r = Math.random();
+        if (r < 0.45){
+          // 散步
+          const dir = Math.random() < 0.5 ? -1 : 1;
+          const dur = 1800 + Math.random()*2000;
+          startWalk(dir, dur);
+          setTimeout(() => { stopWalk(); }, dur);
+        } else if (r < 0.7){
+          // 打滚
+          busy = true;
+          setMood('roll', 1800);
+          setTimeout(() => { busy = false; }, 2000);
+        } else if (r < 0.85){
+          // 短暂开心
+          setMood('happy', 1000);
+        } else {
+          // 偶尔睡觉
+          doSleep();
+        }
+      }
+      scheduleAuto();
+    }, 9000 + Math.random()*9000);
+  }
+  scheduleAuto();
+
+  // 装饰漂浮元素
+  const EMOJIS = ['💗','✨','⭐','🌸','💫','☁️'];
+  function spawnDeco(){
+    const d = document.createElement('div');
+    d.className = 'deco' + (Math.random()<0.5 ? ' s2' : (Math.random()<0.5 ? ' s3' : ''));
+    d.textContent = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    d.style.left = (Math.random()*100) + 'vw';
+    d.style.animationDelay = (-Math.random()*15) + 's';
+    decoLayer.appendChild(d);
+    setTimeout(() => d.remove(), 20000);
+  }
+  for (let i=0;i<10;i++) spawnDeco();
+  setInterval(spawnDeco, 2500);
+
+  // 初始
+  setMood('idle');
+  setTimeout(() => say('喵~ 我来啦!', 2400), 600);
+})();
+</script>
+</body>
+</html>

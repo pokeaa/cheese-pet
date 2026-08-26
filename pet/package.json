@@ -1,0 +1,17 @@
+{
+  "name": "cheese-pet-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "起司(Cheese) 桌宠 - 透明置顶悬浮窗口，可与桌面互动",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pet": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^31.7.7"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
+  }
+}

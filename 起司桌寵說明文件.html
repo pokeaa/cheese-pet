@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>起司桌寵 · 說明文件</title>
+<style>
+  :root{
+    --cream:#fff6ec; --pink:#ff8fb3; --pink-deep:#e85d8a; --brown:#6b4f5b;
+    --bg:#fbf3f0; --card:#ffffff; --line:#f0d9e2; --muted:#9b8aa0; --text:#4a3a42;
+    --accent:#ffb3c8; --accent2:#ffe0b8; --green:#5bb98a; --blue:#7aa7d8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft YaHei","Segoe UI",sans-serif;
+    color:var(--text);background:linear-gradient(180deg,#fff6ec 0%,#fbeef2 100%);line-height:1.7;}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 24px 80px;}
+  header.hero{text-align:center;padding:40px 20px 28px;border-radius:24px;
+    background:radial-gradient(120% 120% at 50% 0%,#fff 0%,#ffe9f1 55%,#ffd9e6 100%);
+    box-shadow:0 12px 30px rgba(232,93,138,.15);margin-bottom:28px;}
+  header.hero h1{font-size:34px;margin:0 0 6px;color:var(--pink-deep);letter-spacing:1px;}
+  header.hero .sub{color:var(--brown);font-size:15px;}
+  .badges{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .badge{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+    font-size:12px;color:var(--brown);box-shadow:0 3px 8px rgba(232,93,138,.08);}
+  section{background:var(--card);border-radius:20px;padding:26px 28px;margin:22px 0;
+    box-shadow:0 8px 22px rgba(107,79,91,.08);border:1px solid #fbe4ec;}
+  section h2{margin:0 0 14px;font-size:22px;color:var(--pink-deep);display:flex;align-items:center;gap:10px;}
+  section h2 .em{font-size:24px;}
+  h3{font-size:16px;color:var(--brown);margin:18px 0 8px;}
+  p{margin:8px 0;}
+  .muted{color:var(--muted);font-size:13px;}
+  ul{margin:8px 0;padding-left:20px;}
+  li{margin:5px 0;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:10px;}
+  .feat{background:linear-gradient(160deg,#fff 0%,#fff7fb 100%);border:1px solid var(--line);
+    border-radius:16px;padding:16px;transition:transform .15s,box-shadow .15s;}
+  .feat:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(232,93,138,.16);}
+  .feat .ic{font-size:26px;}
+  .feat h4{margin:8px 0 4px;font-size:15px;color:var(--pink-deep);}
+  .feat p{font-size:13px;color:var(--brown);margin:0;}
+  .arch{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:14px;}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);}
+  th{background:#fff0f6;color:var(--pink-deep);font-weight:600;}
+  tr:hover td{background:#fff8fb;}
+  code{background:#fdf0f6;color:var(--pink-deep);padding:2px 6px;border-radius:6px;font-size:13px;
+    font-family:"SFMono-Regular",Consolas,monospace;}
+  .codebox{background:#2b2330;color:#f4e8ee;border-radius:12px;padding:16px 18px;overflow:auto;font-size:13px;
+    font-family:"SFMono-Regular",Consolas,monospace;line-height:1.6;}
+  .codebox .c{color:#b98;opacity:.8}
+  .note{background:#fff7e6;border-left:4px solid var(--accent2);padding:12px 16px;border-radius:10px;
+    font-size:14px;margin:12px 0;}
+  .ok{color:var(--green);font-weight:600;}
+  .pill{display:inline-block;background:#eafaf1;color:#2f9e6b;border-radius:8px;padding:2px 8px;font-size:12px;margin-left:6px;}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:680px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>🧀 起司桌寵 · 說明文件</h1>
+    <div class="sub">透明置頂的桌面陪伴貓 · 工作提醒 · Outlook 郵件預審 · 暴富喵積分管家</div>
+    <div class="badges">
+      <span class="badge">Electron 31.7.7</span>
+      <span class="badge">透明無邊框置頂</span>
+      <span class="badge">3 隻貓 × 13 姿態</span>
+      <span class="badge">Outlook COM 整合</span>
+      <span class="badge">Windows 桌寵</span>
+    </div>
+  </header>
+
+  <!-- ===== 專案簡介 ===== -->
+  <section>
+    <h2><span class="em">🐾</span>一、專案簡介</h2>
+    <p><b>起司（Cheese）桌寵</b>是一款基於 Electron 開發的透明桌面懸浮貓咪。它常駐在所有視窗最上層，
+    不佔任務欄，平時在桌面散步、撒嬌、陪你工作；同時內建多項實用功能：</p>
+    <ul>
+      <li>⏰ <b>休息 / 喝水提醒</b>：依系統閒置狀態提醒你放鬆，離開電腦自動重置計時。</li>
+      <li>📧 <b>Outlook 郵件預審</b>：讀取未讀 / 最近郵件，自動標記「建議回覆」「計畫線索」，一鍵跳轉 Outlook 回信。</li>
+      <li>💰 <b>暴富喵積分管家</b>：查詢積分、簽到、領禮包 / 補償；派貓貓旅行回程自動收積分。</li>
+      <li>🧠 <b>冷知識</b>：125 則知識庫，休息時隨機放送，並設有週更機制。</li>
+      <li>🐱 <b>多寵物切換</b>：起司（奶貓）、豹貓、阿比西尼亞貓，每隻 13 個姿態。</li>
+    </ul>
+    <div class="note">💡 桌寵不直接連網收信——它透過你電腦上正在執行的<b>經典桌面版 Outlook</b> 的 COM 介面讀信；
+    積分功能則讀取本機 WorkBuddy 桌面端的登入態呼叫官方 API。</div>
+  </section>
+
+  <!-- ===== 技術介紹 ===== -->
+  <section>
+    <h2><span class="em">⚙️</span>二、技術介紹</h2>
+
+    <h3>2.1 整體架構</h3>
+    <p>採用 Electron 標準的「主程序 / 渲染程序」雙進程模型，並以 <code>preload.js</code> 在安全隔離下橋接兩端：
+    渲染程序負責介面與動畫，主程序負責視窗、系統整合與外部呼叫。</p>
+
+    <svg class="arch" viewBox="0 0 920 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="起司桌寵技術架構圖">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe9f1"/><stop offset="1" stop-color="#ffd0e0"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#eaf6ff"/><stop offset="1" stop-color="#cfe6ff"/></linearGradient>
+        <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#e85d8a"/></marker>
+      </defs>
+
+      <!-- 主程序 -->
+      <rect x="40" y="40" width="380" height="280" rx="16" fill="url(#g1)" stroke="#e85d8a" stroke-width="2"/>
+      <text x="60" y="68" font-size="16" font-weight="700" fill="#e85d8a">主程序 main.js（Node）</text>
+      <g font-size="12.5" fill="#6b4f5b">
+        <rect x="60" y="84" width="340" height="30" rx="8" fill="#fff" stroke="#f0d9e2"/>
+        <text x="72" y="104">🪟 透明無邊框置頂視窗（300×330）</text>
+        <rect x="60" y="122" width="340" height="30" rx="8" fill="#fff" stroke="#f0d9e2"/>
+        <text x="72" y="142">📌 Tray 托盤 + 每 2.5s 重申置頂</text>
+        <rect x="60" y="160" width="340" height="30" rx="8" fill="#fff" stroke="#f0d9e2"/>
+        <text x="72" y="180">🔌 IPC 通道（ipcMain / ipcRenderer）</text>
+        <rect x="60" y="198" width="340" height="30" rx="8" fill="#fff" stroke="#f0d9e2"/>
+        <text x="72" y="218">📁 配置寫入 userData/cheese-cfg.json</text>
+        <rect x="60" y="236" width="340" height="30" rx="8" fill="#fff" stroke="#f0d9e2"/>
+        <text x="72" y="256">🔋 powerMonitor 系統閒置偵測</text>
+        <rect x="60" y="274" width="340" height="30" rx="8" fill="#fff" stroke="#f0d9e2"/>
+        <text x="72" y="294">🚀 execFile / fetch 呼叫外部系統</text>
+      </g>
+
+      <!-- 渲染程序 -->
+      <rect x="500" y="40" width="380" height="200" rx="16" fill="url(#g2)" stroke="#7aa7d8" stroke-width="2"/>
+      <text x="520" y="68" font-size="16" font-weight="700" fill="#3d6fa3">渲染程序 pet.html（Chromium）</text>
+      <g font-size="12.5" fill="#6b4f5b">
+        <rect x="520" y="84" width="340" height="28" rx="8" fill="#fff" stroke="#cfe6ff"/>
+        <text x="532" y="103">🎞️ 精靈切換 + CSS 動畫（呼吸/散步）</text>
+        <rect x="520" y="120" width="340" height="28" rx="8" fill="#fff" stroke="#cfe6ff"/>
+        <text x="532" y="139">🧩 圓形功能按鈕面板 + 彈窗</text>
+        <rect x="520" y="156" width="340" height="28" rx="8" fill="#fff" stroke="#cfe6ff"/>
+        <text x="532" y="175">🧠 冷知識 / 郵件預審邏輯</text>
+        <rect x="520" y="192" width="340" height="28" rx="8" fill="#fff" stroke="#cfe6ff"/>
+        <text x="532" y="211">⚙️ 設定、尺寸、快捷鍵</text>
+      </g>
+
+      <!-- preload -->
+      <rect x="500" y="256" width="380" height="64" rx="14" fill="#fff" stroke="#e85d8a" stroke-dasharray="6 4"/>
+      <text x="520" y="282" font-size="13.5" font-weight="700" fill="#e85d8a">preload.js（安全橋接）</text>
+      <text x="520" y="304" font-size="12" fill="#6b4f5b">contextIsolation + 受限 API 暴露（move/hide/checkMail…）</text>
+
+      <!-- 外部系統 -->
+      <rect x="40" y="252" width="380" height="68" rx="14" fill="#f3fff6" stroke="#5bb98a" stroke-width="2"/>
+      <text x="60" y="278" font-size="13.5" font-weight="700" fill="#2f9e6b">外部系統（主程序直接呼叫）</text>
+      <text x="60" y="300" font-size="12" fill="#6b4f5b">📧 Outlook COM（PowerShell）· 💰 WorkBuddy API</text>
+
+      <!-- 連線 -->
+      <line x1="420" y1="140" x2="500" y2="140" stroke="#e85d8a" stroke-width="2.5" marker-end="url(#arr)"/>
+      <text x="430" y="132" font-size="11" fill="#e85d8a">IPC</text>
+      <line x1="500" y1="288" x2="420" y2="288" stroke="#e85d8a" stroke-width="2.5" marker-end="url(#arr)"/>
+      <text x="430" y="306" font-size="11" fill="#e85d8a">IPC</text>
+      <line x1="230" y1="320" x2="230" y2="252" stroke="#5bb98a" stroke-width="2.5" marker-end="url(#arr)"/>
+      <text x="240" y="290" font-size="11" fill="#2f9e6b">exec/fetch</text>
+    </svg>
+
+    <h3>2.2 關鍵技術點</h3>
+    <div class="grid">
+      <div class="feat"><div class="ic">🪟</div><h4>透明懸浮視窗</h4>
+        <p><code>transparent + frame:false + alwaysOnTop</code>，並關閉原生遮擋偵測（<code>CalculateNativeWinOcclusion</code>），
+        每 2.5 秒重申置頂，避免被其他視窗壓住。</p></div>
+      <div class="feat"><div class="ic">🛡️</div><h4>安全隔離</h4>
+        <p><code>contextIsolation:true</code> 且 <code>nodeIntegration:false</code>，渲染程序只能透過 <code>preload.js</code>
+        存取白名單 API，不直接暴露 Node。</p></div>
+      <div class="feat"><div class="ic">🎞️</div><h4>精靈動畫</h4>
+        <p>每隻貓 13 張 PNG 姿態圖，渲染程序按狀態切換背景圖；散步時以逐幀「踩步彈跳 + 左右搖擺 + 落地壓扁」呈現。</p></div>
+      <div class="feat"><div class="ic">🧩</div><h4>自動摳圖</h4>
+        <p><code>process.js</code> 用 <b>pngjs</b>：四角取樣背景色 → 邊框 BFS 去外部背景 → 填封閉洞 → 裁掉底部 10%，
+        輸出透明精靈。</p></div>
+      <div class="feat"><div class="ic">🤖</div><h4>AI 生圖</h4>
+        <p>姿態圖由 <b>ImageGen 圖生圖</b> 以 <code>idle</code> 為參考、<code>input_fidelity=high</code> 生成，鎖定膚色與風格一致。</p></div>
+      <div class="feat"><div class="ic">📧</div><h4>Outlook 整合</h4>
+        <p>主程序 <code>execFile powershell.exe email_check.ps1</code>，腳本以
+        <code>New-Object -ComObject Outlook.Application</code> + <code>GetNamespace('MAPI')</code> 讀信。</p></div>
+      <div class="feat"><div class="ic">💰</div><h4>積分 API</h4>
+        <p>讀取本機 <code>workbuddy-desktop.info</code>（uid / token / domain），以
+        <code>Bearer</code> 呼叫 <code>www.workbuddy.cn/v2/billing/meter/*</code>。</p></div>
+      <div class="feat"><div class="ic">⏱️</div><h4>閒置偵測</h4>
+        <p>主程序 <code>powerMonitor.getSystemIdleTime()</code>，渲染程序輪詢判斷使用者是否在工作／休息。</p></div>
+    </div>
+
+    <h3>2.3 目錄結構</h3>
+    <div class="codebox">
+<span class="c"># 專案根</span>
+起司桌寵.bat            <span class="c"># 一鍵啟動</span>
+pet/
+├─ package.json         <span class="c"># electron + pngjs</span>
+├─ process.js           <span class="c"># 自動摳圖 → sprites/</span>
+├─ node_modules/
+└─ electron/
+   ├─ main.js           <span class="c"># 主程序：視窗/Tray/IPC/Outlook/積分</span>
+   ├─ preload.js        <span class="c"># 安全橋接 API</span>
+   ├─ pet.html          <span class="c"># 渲染程序：UI + 動畫 + 功能邏輯</span>
+   ├─ email_check.ps1   <span class="c"># Outlook COM 讀信腳本</span>
+   ├─ make_tray.js      <span class="c"># 生成托盤圖示</span>
+   ├─ tray.png
+   └─ sprites/          <span class="c"># 39 張透明精靈（3 貓 × 13 姿態）</span>
+generated-images/       <span class="c"># ImageGen 原始圖（洋紅背景）</span>
+facts.json              <span class="c"># 125 則冷知識庫</span>
+    </div>
+    <p class="muted">姿態清單：<code>idle, happy, sleep, surprise, eat, roll, angry, love, hang, wave, shy, jump, dance</code></p>
+  </section>
+
+  <!-- ===== 功能介紹 ===== -->
+  <section>
+    <h2><span class="em">✨</span>三、功能介紹</h2>
+
+    <div class="grid">
+      <div class="feat"><div class="ic">🪟</div><h4>透明桌寵與散步</h4>
+        <p>貓咪懸浮在桌面最上層，可拖曳；會自發散步，走路有踩步彈跳、搖擺與落地壓扁，影子隨跳躍收縮。</p></div>
+      <div class="feat"><div class="ic">🐱</div><h4>多寵物切換</h4>
+        <p>🧀 起司（奶貓）、🐆 豹貓、🐈 阿比西尼亞貓，每隻 13 姿態，風格統一；右鍵選單或快捷鍵切換。</p></div>
+      <div class="feat"><div class="ic">🍚</div><h4>互動動作</h4>
+        <p>圓形按鈕面板提供餵食、撸貓、睡覺、招手、害羞、興奮跳、跳舞、逗貓棒等互動，點擊即播放對應姿態。</p></div>
+      <div class="feat"><div class="ic">⏰</div><h4>休息 / 喝水提醒</h4>
+        <p>依設定間隔（預設工作 25 / 喝水 30 分鐘）提醒；離開電腦 2 分鐘以上自動重置計時，不誤報。</p></div>
+      <div class="feat"><div class="ic">📧</div><h4>Outlook 郵件預審</h4>
+        <p>讀取未讀與最近郵件，自動分類「建議回覆」「計畫線索」；每封郵件可一鍵「在 Outlook 中打開」直接回信。</p></div>
+      <div class="feat"><div class="ic">💰</div><h4>暴富喵積分管家</h4>
+        <p>積分總覽、今日簽到、領禮包、領補償；支援派貓貓旅行，回程自動把可領積分一次性收回。</p></div>
+      <div class="feat"><div class="ic">🚪</div><h4>派貓貓旅行</h4>
+        <p>點「出門」→ 貓出發 → 回程倒數 → 自動收積分 → 彈出「本次帶回 X 積分」明細；旅行中關面板即取消。</p></div>
+      <div class="feat"><div class="ic">🧠</div><h4>冷知識</h4>
+        <p>125 則知識隨機放送，休息時自動出現；內容外部化到 <code>facts.json</code>，並設有週更自動化。</p></div>
+      <div class="feat"><div class="ic">🧘</div><h4>呼吸放鬆</h4>
+        <p>引導式呼吸動畫（吸氣 / 吐氣節奏），幫你在工作間隙快速降壓。</p></div>
+      <div class="feat"><div class="ic">💡</div><h4>卡殼求助</h4>
+        <p>一鍵呼叫「幫幫我」面板，提供當下情境的協助入口。</p></div>
+      <div class="feat"><div class="ic">📏</div><h4>尺寸調節</h4>
+        <p>預設縮放 0.8，可滾輪 / <code>+ -</code> 鍵 / 尺寸按鈕調整，<code>0</code> 鍵復位。</p></div>
+      <div class="feat"><div class="ic">📌</div><h4>托盤與右鍵選單</h4>
+        <p>系統托盤可隱藏／顯示／切換寵物；右鍵桌寵喚出完整功能選單。</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 安裝與執行 ===== -->
+  <section>
+    <h2><span class="em">🚀</span>四、安裝與執行</h2>
+    <div class="two">
+      <div>
+        <h3>方式一：一鍵啟動</h3>
+        <p>直接雙擊桌面上的 <code>起司桌寵.bat</code> 即可（已內建啟動參數）。</p>
+        <h3>方式二：開發模式</h3>
+        <div class="codebox">
+<span class="c"># 進入專案</span>
+cd pet
+npm install        <span class="c"># 安裝 electron + pngjs</span>
+npm start          <span class="c"># 啟動桌寵</span>
+        </div>
+      </div>
+      <div>
+        <h3>前置依賴</h3>
+        <ul>
+          <li><span class="ok">✓</span> Windows + <b>經典桌面版 Outlook</b>（郵件功能需其執行中）</li>
+          <li><span class="ok">✓</span> 已登入 <b>WorkBuddy 桌面端</b>（積分功能需其登入態）</li>
+          <li><span class="ok">✓</span> Node.js（開發模式）<span class="pill">可選</span></li>
+        </ul>
+        <div class="note">⚠️ 若以<b>管理員身分</b>執行桌寵，會因權限隔離導致連不上普通使用者的 Outlook COM；
+        請以<b>一般使用者</b>雙擊啟動即可。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 操作指南 ===== -->
+  <section>
+    <h2><span class="em">🎮</span>五、操作指南</h2>
+    <h3>5.1 快捷鍵</h3>
+    <table>
+      <thead><tr><th>按鍵</th><th>功能</th><th>按鍵</th><th>功能</th></tr></thead>
+      <tbody>
+        <tr><td><code>= / +</code></td><td>放大桌寵</td><td><code>c / C</code></td><td>切換下一隻寵物</td></tr>
+        <tr><td><code>- / _</code></td><td>縮小桌寵</td><td><code>w / W</code></td><td>招手</td></tr>
+        <tr><td><code>0</code></td><td>復位預設尺寸</td><td><code>d / D</code></td><td>跳舞</td></tr>
+        <tr><td>滑鼠滾輪</td><td>縮放桌寵</td><td><code>j / J</code></td><td>興奮跳</td></tr>
+        <tr><td><code>m / M</code></td><td>靜音切換</td><td><code>s / S</code></td><td>害羞</td></tr>
+        <tr><td>拖曳</td><td>移動位置</td><td><code>p / P</code></td><td>逗貓棒</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.2 常見操作路徑</h3>
+    <ul>
+      <li><b>查郵件並回信</b>：點 📧 按鈕 → 若無未讀可按「讀取最近郵件測試預處理」→ 點郵件下方「在 Outlook 中打開」。</li>
+      <li><b>收積分</b>：右鍵 → 暴富喵管家 → 簽到 / 領禮包 / 領補償；或點「出門」派貓旅行自動收回。</li>
+      <li><b>切換貓咪</b>：右鍵選單「切換寵物」，或按 <code>c</code> 輪替（起司 → 豹貓 → 阿比）。</li>
+      <li><b>隱藏 / 顯示</b>：點 🙈 隱藏按鈕，或從托盤圖示切回。</li>
+    </ul>
+  </section>
+
+  <!-- ===== 常見問題 ===== -->
+  <section>
+    <h2><span class="em">❓</span>六、常見問題</h2>
+    <ul>
+      <li><b>為什麼郵件面板顯示「收件箱沒有未讀郵件」？</b><br>
+        這代表桌寵已成功連上 Outlook，只是當下收件箱沒有未讀信。可改用「讀取最近郵件」測試預處理分類。</li>
+      <li><b>郵件功能完全沒反應？</b><br>
+        確認經典桌面版 Outlook 正在執行，且桌寵以<b>一般使用者</b>（非管理員）啟動；COM 物件需掛載在同一使用者工作階段。</li>
+      <li><b>積分面板顯示「未找到登入態」？</b><br>
+        請先開啟並登入 WorkBuddy 桌面端，桌寵會讀取其本機登入資訊。</li>
+      <li><b>貓咪為什麼有時候不動？</b><br>
+        自發動作已刻意放慢（說話 11–22s、自動散步 14–28s 一次），讓牠多數時候安靜陪伴，不干擾工作。</li>
+      <li><b>想新增 / 修改姿態圖？</b><br>
+        把新圖放到 <code>generated-images/</code>（洋紅背景），執行 <code>node process.js</code> 重新摳底即可。</li>
+    </ul>
+  </section>
+
+  <footer>
+    起司桌寵 · Cheese Pet Desktop &nbsp;|&nbsp; 基於 Electron 31.7.7 &nbsp;|&nbsp; 說明文件 v1.0（2026-08-26）
+  </footer>
+
+</div>
+</body>
+</html>

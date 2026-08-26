@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>起司桌宠</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#5b4a55;
+    user-select:none;-webkit-user-select:none}
+  .stage{position:fixed;inset:0;pointer-events:none}
+
+  /* 猫咪 */
+  .pet{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    width:260px;height:230px;cursor:grab;pointer-events:auto;z-index:10}
+  .pet.dragging{cursor:grabbing}
+  .pet.facing-left .pet-inner{transform:scaleX(-1)}
+  .pet-inner{position:absolute;inset:0;background-repeat:no-repeat;background-position:center bottom;
+    background-size:contain;transform-origin:center bottom;
+    transition:transform .15s ease, filter .25s ease;animation:breathe 3.4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  .pet.sleep .pet-inner{filter:brightness(.9) saturate(.85)}
+  .pet.pop .pet-inner{animation:pop .35s ease}
+  @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .shadow{position:absolute;left:50%;bottom:-6px;width:78%;height:18px;transform:translateX(-50%);
+    background:radial-gradient(ellipse at center, rgba(40,25,20,.32), transparent 70%);pointer-events:none}
+  .pet.lifted .shadow{transform:translateX(-50%) scale(.5);opacity:.5}
+  .pet.walking .shadow{animation:none;transform:translateX(-50%) scale(.82);opacity:.6}
+
+  /* 气泡 */
+  .bubble{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
+    background:#fff;border-radius:16px;padding:7px 13px;font-size:14px;color:#5b4a55;text-align:center;
+    max-width:min(300px, calc(100vw - 30px));white-space:normal;
+    box-shadow:0 6px 18px rgba(60,40,50,.25);opacity:0;pointer-events:none;z-index:30;
+    transition:opacity .2s ease, transform .2s ease}
+  .bubble.show{opacity:1}
+  .bubble::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);
+    border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+
+  /* 粒子 */
+  .particle{position:absolute;pointer-events:none;font-size:20px;z-index:25;animation:pup 1.6s ease-out forwards}
+  @keyframes pup{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),-90px) scale(1.2) rotate(20deg)}}
+  .z{position:absolute;font-weight:700;color:#8f7f96;pointer-events:none;animation:zup 1.8s ease-out forwards}
+  @keyframes zup{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(40px,-120px) scale(1.3)}}
+
+  /* 逗猫棒 */
+  .toy{position:absolute;font-size:34px;z-index:28;cursor:pointer;pointer-events:auto;user-select:none;
+    filter:drop-shadow(0 3px 6px rgba(60,40,50,.3));animation:toyFloat 1.2s ease-in-out infinite}
+  @keyframes toyFloat{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-14px) rotate(10deg)}}
+
+  /* 伸懒腰 */
+  .stretch .pet-inner{animation:stretch .7s ease-in-out}
+  @keyframes stretch{0%{transform:scale(1)}50%{transform:scale(1.08,1.25)}100%{transform:scale(1)}}
+
+  /* 关闭按钮（常驻可见，醒目） */
+  .closebtn{position:absolute;top:6px;left:8px;width:26px;height:26px;border-radius:50%;
+    background:#e07a8a;color:#fff;font-size:16px;line-height:26px;text-align:center;
+    cursor:pointer;opacity:.95;transition:opacity .2s,background .2s;z-index:40;pointer-events:auto;
+    box-shadow:0 2px 6px rgba(60,40,50,.25)}
+  .closebtn:hover{background:#c95f70;opacity:1}
+  .hint{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:11px;color:rgba(90,70,80,.4);
+    white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+  .stage:hover .hint{opacity:1}
+
+  /* 参考图风格的圆形快捷按钮 */
+  .float-actions{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;gap:7px;z-index:50;
+    pointer-events:auto}
+  .action-btn{width:48px;height:48px;border-radius:50%;border:0;padding:0;margin:0;cursor:pointer;
+    background:#fff8e7;color:#8b5a3c;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 3px 9px rgba(100,70,50,.24);transition:transform .12s,background .15s;user-select:none;-webkit-user-select:none}
+  .action-btn:hover{background:#fff0d0;transform:scale(1.08)}
+  .action-btn:active{transform:scale(.95)}
+  .action-btn .icon{font-size:18px;line-height:1;margin-bottom:1px}
+  .action-btn .txt{font-size:11px;line-height:1;font-weight:600}
+  .action-btn.active{background:#ffe4b8}
+  /* 更多功能展开菜单（置于三个主按钮下方，避免与「功能/出门/隐藏」重叠） */
+  .more-menu{position:absolute;top:164px;right:0;display:none;grid:repeat(2,44px)/repeat(4,44px);
+    gap:7px;z-index:51}
+  .more-menu.show{display:grid;animation:menuIn .18s ease}
+  @keyframes menuIn{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:translateY(0)}}
+  .more-menu .action-btn{width:44px;height:44px}
+  .more-menu .action-btn .icon{font-size:17px;margin-bottom:1px}
+  .more-menu .action-btn .txt{font-size:10px}
+
+  /* 功能面板 */
+  .panel{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:60;display:none;
+    width:min(420px, calc(100vw - 12px));max-height:calc(100vh - 40px);overflow-y:auto;
+    background:rgba(255,255,255,.97);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.7;
+    box-shadow:0 10px 30px rgba(60,40,50,.3);color:#5b4a55;pointer-events:auto}
+  .panel.show{display:block;animation:panelIn .22s ease}
+  @keyframes panelIn{0%{opacity:0;transform:translateX(-50%) translateY(-8px)}100%{opacity:1;transform:translateX(-50%) translateY(0)}}
+  .panel h3{margin:0 0 8px;font-size:15px}
+  .panel h4{margin:10px 0 4px;font-size:13px}
+  .panel .row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+  .panel button{appearance:none;border:0;cursor:pointer;font:inherit;font-size:13px;color:#fff;
+    background:#e07a8a;padding:6px 12px;border-radius:999px;transition:transform .1s,background .15s}
+  .panel button:hover{background:#c95f70;transform:translateY(-1px)}
+  .panel button.ghost{background:#eee;color:#5b4a55}
+  .panel button.ghost:hover{background:#e2d7da}
+  .panel button:disabled{opacity:.5;cursor:default}
+  .panel .close-x{position:absolute;top:8px;right:10px;width:26px;height:26px;border-radius:50%;
+    background:#e07a8a;color:#fff;font-size:16px;line-height:26px;text-align:center;padding:0}
+  .panel .close-x:hover{background:#c95f70}
+  .panel .mail{background:#faf5f6;border-radius:10px;padding:8px 10px;margin:6px 0}
+  .panel .mail .sub{font-weight:600}
+  .panel .mail .meta{font-size:11px;color:#9b8aa0}
+  .panel .badge{display:inline-block;background:#ffd5e0;color:#c2405a;font-size:11px;border-radius:999px;padding:1px 8px;margin-left:6px}
+  .panel .badge.plan{background:#e4f0ff;color:#3a76c2}
+  .panel .badge.ok{background:#e2f6e8;color:#2f8f5b}
+  .panel .badge.err{background:#ffe3e0;color:#c2403a}
+  .panel .mail-open{appearance:none;border:0;background:#e07a8a;color:#fff;font-size:11px;padding:3px 9px;border-radius:999px;cursor:pointer;margin-top:6px}
+  .panel .mail-open:hover{background:#c95f70}
+  .panel .mail-open:disabled{opacity:.6;cursor:default}
+  .panel .tip{margin:4px 0;padding-left:12px;position:relative}
+  .panel .tip::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:#e07a8a}
+  .panel .empty{color:#9b8aa0;text-align:center;padding:14px 0}
+  .switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .switch input{display:none}
+  .switch .track{width:34px;height:19px;border-radius:999px;background:#ddd;position:relative;transition:background .2s}
+  .switch .track::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .switch input:checked + .track{background:#e07a8a}
+  .switch input:checked + .track::after{left:17px}
+
+  /* 呼吸练习 */
+  .breath{display:flex;flex-direction:column;align-items:center;padding:8px 0}
+  .breath .circle{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#ffdbe4 0%,#ffc2d4 70%);
+    display:flex;align-items:center;justify-content:center;font-size:15px;color:#c2405a;font-weight:600;
+    box-shadow:0 6px 20px rgba(224,122,138,.35);transition:transform 4s ease-in-out}
+  .breath .phase{margin-top:10px;font-weight:600;color:#c2405a;min-height:20px}
+  .breath .count{margin:4px 0 10px;color:#9b8aa0}
+
+  /* 休息倒计时 */
+  .rest{text-align:center;padding:6px 0}
+  .rest .big{font-size:26px;font-weight:700;color:#c2405a}
+  .rest .sub{color:#9b8aa0;font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="closebtn" id="closebtn" title="退出">×</div>
+  <div class="float-actions" id="floatActions">
+    <button class="action-btn" id="btnMore" title="功能"><span class="icon">⚙️</span><span class="txt">功能</span></button>
+    <button class="action-btn" id="btnGoOut" title="出门"><span class="icon">🚪</span><span class="txt">出门</span></button>
+    <button class="action-btn" id="btnHide" title="隐藏"><span class="icon">🙈</span><span class="txt">隐藏</span></button>
+    <div class="more-menu" id="moreMenu">
+      <button class="action-btn" data-act="feed" title="喂食"><span class="icon">🍚</span><span class="txt">喂食</span></button>
+      <button class="action-btn" data-act="pet" title="撸猫"><span class="icon">💕</span><span class="txt">撸猫</span></button>
+      <button class="action-btn" data-act="sleep" title="睡觉"><span class="icon">😴</span><span class="txt">睡觉</span></button>
+      <button class="action-btn" data-act="trivia" title="冷知识"><span class="icon">🧠</span><span class="txt">知识</span></button>
+      <button class="action-btn" data-act="breathe" title="呼吸"><span class="icon">🧘</span><span class="txt">呼吸</span></button>
+      <button class="action-btn" data-act="checkmail" title="邮件"><span class="icon">📧</span><span class="txt">邮件</span></button>
+      <button class="action-btn" data-act="help" title="求助"><span class="icon">💡</span><span class="txt">求助</span></button>
+      <button class="action-btn" data-act="settings" title="设置"><span class="icon">⚙️</span><span class="txt">设置</span></button>
+    </div>
+  </div>
+  <div class="hint">拖动 · 单击撸猫 · 双击喂食 · 右键菜单 · W招手/D跳舞/J跳跃/S害羞/P逗猫棒/C切换宠物</div>
+  <div class="panel" id="panel"></div>
+  <div class="toy" id="toy" style="display:none">🧶</div>
+  <div class="pet" id="pet">
+    <div class="pet-inner" id="petInner"></div>
+    <div class="shadow"></div>
+    <div class="bubble" id="bubble">喵~</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const PET_NAMES = { cheese:'起司', leopard:'豹貓', abyssinian:'阿比' };
+  const SPRITES = {
+    cheese: {
+      idle:'../sprites/cheese/idle.png', happy:'../sprites/cheese/happy.png', love:'../sprites/cheese/love.png',
+      angry:'../sprites/cheese/angry.png', surprise:'../sprites/cheese/surprise.png', eat:'../sprites/cheese/eat.png',
+      sleep:'../sprites/cheese/sleep.png', roll:'../sprites/cheese/roll.png', hang:'../sprites/cheese/hang.png',
+      wave:'../sprites/cheese/wave.png', shy:'../sprites/cheese/shy.png', jump:'../sprites/cheese/jump.png',
+      dance:'../sprites/cheese/dance.png'
+    },
+    leopard: {
+      idle:'../sprites/leopard/idle.png', happy:'../sprites/leopard/happy.png', love:'../sprites/leopard/love.png',
+      angry:'../sprites/leopard/angry.png', surprise:'../sprites/leopard/surprise.png', eat:'../sprites/leopard/eat.png',
+      sleep:'../sprites/leopard/sleep.png', roll:'../sprites/leopard/roll.png', hang:'../sprites/leopard/hang.png',
+      wave:'../sprites/leopard/wave.png', shy:'../sprites/leopard/shy.png', jump:'../sprites/leopard/jump.png',
+      dance:'../sprites/leopard/dance.png'
+    },
+    abyssinian: {
+      idle:'../sprites/abyssinian/idle.png', happy:'../sprites/abyssinian/happy.png', love:'../sprites/abyssinian/love.png',
+      angry:'../sprites/abyssinian/angry.png', surprise:'../sprites/abyssinian/surprise.png', eat:'../sprites/abyssinian/eat.png',
+      sleep:'../sprites/abyssinian/sleep.png', roll:'../sprites/abyssinian/roll.png', hang:'../sprites/abyssinian/hang.png',
+      wave:'../sprites/abyssinian/wave.png', shy:'../sprites/abyssinian/shy.png', jump:'../sprites/abyssinian/jump.png',
+      dance:'../sprites/abyssinian/dance.png'
+    }
+  };
+  let currentPet = 'cheese';
+  function spritePath(state){ return SPRITES[currentPet][state] || SPRITES.cheese[state]; }
+  const MOOD_LABEL = {idle:'发呆',happy:'开心',love:'比心',angry:'生气',surprise:'惊讶',eat:'干饭',sleep:'睡觉',roll:'打滚',hang:'被拎起',walk:'散步',wave:'招手',shy:'害羞',jump:'兴奋跳',dance:'跳舞'};
+  const TALK = ['喵~','今天也要加油呀','在想小鱼干...','主人主人~','摸摸我嘛','窗外有鸟!','好无聊哦','困了...','起司在此!','嘿嘿~','一起玩吗?','想喝奶奶','发呆 ing','心情 nice'];
+  const PET_LINES = ['好舒服~ 继续!','再摸一下~','喵呜~ 好喜欢','蹭蹭你~','咕噜咕噜~'];
+  const FEED_LINES = ['好吃好吃!','谢谢主人~','咔嚓咔嚓~','饱饱的~','还要还要!'];
+  const WAKE_SLEEP = ['啊?! 我再眯会儿...','嗯... 5分钟...','ZZZ... 啥?'];
+  const WAKE_AWAKE = ['人家在玩呢!','别打扰我!','哼!'];
+  const LOVE_LINES = ['爱你哟 ♥','比心 ♥','你是最好的~','mua~'];
+  const WAVE_LINES = ['嗨~ 主人好呀','我来啦!','今天也一起加油~','喵呜~ 你好'];
+  const SHY_LINES = ['哎呀... 不要一直盯着我','(脸红)','人家会不好意思的...','羞羞'];
+  const JUMP_LINES = ['哇! 超开心!','飞起来啦~','兴奋到跳起来!','耶~'];
+  const DANCE_LINES = ['一起跳舞吧~','扭一扭~','哒哒哒~','舞王起司登场!'];
+  const PLAY_LINES = ['抓到啦!','来抓我呀~','喵! 逗猫棒是我的','左扑! 右扑!'];
+  const STRETCH_LINES = ['伸个懒腰~','哈啊~ 睡醒啦','活动活动筋骨','新的一天~'];
+
+  for (const pet in SPRITES){ for (const k in SPRITES[pet]){ const im = new Image(); im.src = SPRITES[pet][k]; } }
+
+  const pet = document.getElementById('pet');
+  const petInner = document.getElementById('petInner');
+  const bubble = document.getElementById('bubble');
+  const closebtn = document.getElementById('closebtn');
+  const stage = document.getElementById('stage');
+  const floatActions = document.getElementById('floatActions');
+
+  // 窗口逻辑变量
+  const API = window.petAPI;
+  let winX = 0, winY = 0;
+  try { const p = API.getPos(); winX = p[0]; winY = p[1]; } catch(e){}
+  const SCREEN_W = window.screen.availWidth;
+  const SCREEN_H = window.screen.availHeight;
+  let WIN_W = window.outerWidth || 300;
+  let WIN_H = window.outerHeight || 330;
+
+  function moveWin(x, y){
+    // 约束在可用屏幕内
+    x = Math.max(0, Math.min(SCREEN_W - WIN_W, x));
+    y = Math.max(0, Math.min(SCREEN_H - WIN_H, y));
+    winX = Math.round(x); winY = Math.round(y);
+    API.move(winX, winY);
+  }
+
+  // ---------- 尺寸缩放 ----------
+  const BASE_WIN_W = 300, BASE_WIN_H = 330;
+  const BASE_PET_W = 260, BASE_PET_H = 230;
+  const DEFAULT_SCALE = 0.8;   // 默认偏小一點
+  let petScale = DEFAULT_SCALE;
+  function applySize(){
+    petScale = Math.round(petScale * 10) / 10;
+    petScale = Math.min(2.2, Math.max(0.5, petScale));
+    WIN_W = Math.round(BASE_WIN_W * petScale);
+    WIN_H = Math.round(BASE_WIN_H * petScale);
+    pet.style.width = (BASE_PET_W * petScale) + 'px';
+    pet.style.height = (BASE_PET_H * petScale) + 'px';
+    try { API.resize(WIN_W, WIN_H); } catch(e){}
+    // 缩放后确保窗口还在屏内
+    winX = Math.max(0, Math.min(SCREEN_W - WIN_W, winX));
+    winY = Math.max(0, Math.min(SCREEN_H - WIN_H, winY));
+    try { API.move(winX, winY); } catch(e){}
+  }
+  pet.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    petScale += e.deltaY < 0 ? 0.1 : -0.1;
+    applySize();
+  }, { passive:false });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '=' || e.key === '+'){ petScale += 0.1; applySize(); }
+    else if (e.key === '-' || e.key === '_'){ petScale -= 0.1; applySize(); }
+    else if (e.key === '0'){ petScale = DEFAULT_SCALE; applySize(); }
+    else if (e.key === 'w' || e.key === 'W'){ stopWalk(); doWave(); }
+    else if (e.key === 'd' || e.key === 'D'){ stopWalk(); doDance(); }
+    else if (e.key === 'j' || e.key === 'J'){ stopWalk(); doJump(); }
+    else if (e.key === 's' || e.key === 'S'){ stopWalk(); doShy(); }
+    else if (e.key === 'p' || e.key === 'P'){ stopWalk(); doPlay(); }
+    else if (e.key === 'm' || e.key === 'M'){ CFG.sound = !CFG.sound; saveCfg(); say(CFG.sound ? '喵~ 声音开啦' : '静音啦'); }
+    else if (e.key === 'c' || e.key === 'C'){ stopWalk(); const order = ['cheese','leopard','abyssinian']; switchPet(order[(order.indexOf(currentPet)+1)%order.length]); }
+  });
+
+  // 状态
+  let mood = 'idle';
+  let facing = 1;
+  let moodTimer = null, sleepTimer = null, busy = false, walkAnim = null;
+
+  function setMood(m, holdMs = 0){
+    mood = m;
+    const sp = spritePath(m);
+    if (sp) petInner.style.backgroundImage = `url("${sp}")`;
+    pet.classList.remove('pop'); void pet.offsetWidth; pet.classList.add('pop');
+    if (m === 'sleep') pet.classList.add('sleep'); else pet.classList.remove('sleep');
+    clearTimeout(moodTimer);
+    if (holdMs > 0) moodTimer = setTimeout(() => { if (mood === m) setMood('idle'); }, holdMs);
+  }
+  function switchPet(pet){
+    if (!SPRITES[pet]) return;
+    currentPet = pet;
+    CFG.pet = pet;
+    saveCfg();
+    setMood(mood);
+    say('现在是' + PET_NAMES[pet] + '陪你了~');
+  }
+  function say(text, ms = 2200){
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(bubble._t);
+    bubble._t = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+  function burst(n, emoji, spread = 60){
+    const r = pet.getBoundingClientRect();
+    const cx = r.left + r.width/2, cy = r.top + r.height*0.5;
+    for (let i=0;i<n;i++){
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = emoji;
+      const ang = Math.random()*Math.PI*2;
+      const dist = spread + Math.random()*30;
+      p.style.setProperty('--dx', Math.cos(ang)*dist + 'px');
+      p.style.left = (cx + (Math.random()-.5)*40 - 10) + 'px';
+      p.style.top = (cy + (Math.random()-.5)*20 - 10) + 'px';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1700);
+    }
+  }
+  function zFloat(){
+    const r = pet.getBoundingClientRect();
+    for (let i=0;i<3;i++){
+      const z = document.createElement('div');
+      z.className = 'z';
+      z.textContent = 'Z' + (i===0?'':(i===1?'z':'Z'));
+      z.style.left = (r.right - 14) + 'px';
+      z.style.top = (r.top + 6 + i*8) + 'px';
+      z.style.fontSize = (16 + i*4) + 'px';
+      z.style.animationDelay = (i*0.3) + 's';
+      document.body.appendChild(z);
+      setTimeout(() => z.remove(), 2200);
+    }
+  }
+
+  // 喵叫（Web Audio 合成，不需要外部音频文件）
+  let audioCtx = null;
+  function meow(){
+    if (!CFG.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t0 = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, t0);
+      osc.frequency.exponentialRampToValueAtTime(180, t0 + 0.18);
+      gain.gain.setValueAtTime(0.12, t0);
+      gain.gain.exponentialRampToValueAtTime(0.01, t0 + 0.22);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + 0.25);
+    } catch(e){}
+  }
+
+  // 逗猫棒小游戏
+  const toy = document.getElementById('toy');
+  let toyTimer = null, toyPounce = null, toyVisible = false;
+  function summonToy(){
+    if (toyVisible) return;
+    toyVisible = true;
+    stopWalk();
+    const r = pet.getBoundingClientRect();
+    // 在猫附近随机位置出现
+    const tx = r.left + r.width/2 + (Math.random()-.5)*220;
+    const ty = r.top + r.height/2 - 60 + (Math.random()-.5)*120;
+    toy.style.left = Math.max(8, Math.min(window.innerWidth - 40, tx)) + 'px';
+    toy.style.top = Math.max(8, Math.min(window.innerHeight - 40, ty)) + 'px';
+    toy.style.display = 'block';
+    say('来抓逗猫棒呀~', 2500);
+    // 2.5 秒后自动消失
+    toyTimer = setTimeout(() => { hideToy(); }, 2500);
+  }
+  function hideToy(){
+    toyVisible = false;
+    toy.style.display = 'none';
+    if (toyTimer){ clearTimeout(toyTimer); toyTimer = null; }
+    if (toyPounce) clearTimeout(toyPounce); toyPounce = null;
+  }
+  function batToy(e){
+    if (!toyVisible) return;
+    e.stopPropagation();
+    clearTimeout(toyTimer);
+    doJump();
+    meow();
+    say(PLAY_LINES[Math.floor(Math.random()*PLAY_LINES.length)]);
+    // 玩具被拍飞
+    const dx = (Math.random()-.5)*300, dy = (Math.random()-.5)*200 - 80;
+    toy.style.transition = 'transform .35s ease-out, opacity .35s';
+    toy.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(720deg) scale(0)';
+    toy.style.opacity = '0';
+    toyPounce = setTimeout(() => {
+      hideToy();
+      toy.style.transform = '';
+      toy.style.opacity = '';
+      toy.style.transition = '';
+    }, 350);
+  }
+  toy.addEventListener('mousedown', batToy);
+
+  // 眨眼：把整只猫快速压扁一下再弹回，模拟闭眼瞬间
+  let blinkT = null;
+  function blink(){
+    if (mood !== 'idle' || dragging || busy || walkAnim) return;
+    const flip = facing === -1 ? 'scaleX(-1) ' : '';
+    petInner.style.transition = 'transform 60ms ease';
+    petInner.style.animation = 'none';
+    petInner.style.transform = flip + 'scaleY(0.08)';
+    blinkT = setTimeout(() => {
+      petInner.style.transition = 'transform 150ms ease';
+      petInner.style.transform = flip + 'scale(1,1)';
+      blinkT = setTimeout(() => {
+        petInner.style.animation = '';
+        petInner.style.transition = '';
+        petInner.style.transform = '';
+        blinkT = null;
+      }, 160);
+    }, 90);
+  }
+  function scheduleBlink(){
+    setTimeout(() => {
+      blink();
+      scheduleBlink();
+    }, 2600 + Math.random()*3500);
+  }
+  scheduleBlink();
+
+  // ---------- 拖拽（整个窗口跟着鼠标走） ----------
+  let dragging = false, dragMoved = false;
+  let downScrX = 0, downScrY = 0, downWinX = 0, downWinY = 0, downTime = 0, clickCount = 0, clickTimer = null;
+
+  pet.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    stopWalk();
+    downScrX = e.screenX; downScrY = e.screenY;
+    downWinX = winX; downWinY = winY;
+    downTime = Date.now(); dragMoved = false; dragging = true;
+    pet.classList.add('dragging','lifted');
+    // 被拎起来 → 换成悬空姿势
+    setMood('hang');
+  });
+  document.addEventListener('mousemove', (e) => {
+    // 面向鼠标
+    if (!dragging){
+      const r = pet.getBoundingClientRect();
+      const cx = r.left + r.width/2;
+      const f = (e.clientX < cx) ? -1 : 1;
+      if (f !== facing && mood === 'idle'){ facing = f; pet.classList.toggle('facing-left', facing===-1); }
+    }
+    if (!dragging) return;
+    const dx = e.screenX - downScrX, dy = e.screenY - downScrY;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) dragMoved = true;
+    moveWin(downWinX + dx, downWinY + dy);
+  });
+  document.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    pet.classList.remove('dragging','lifted');
+    if (!dragMoved && Date.now() - downTime < 400){
+      // 单击 = 撸猫，双击 = 喂食
+      clickCount++;
+      if (clickCount === 1){
+        clickTimer = setTimeout(() => { clickCount = 0; doPet(); }, 260);
+      } else {
+        clearTimeout(clickTimer); clickCount = 0; doFeed();
+      }
+    } else {
+      // 拖完放下 → 落回坐姿
+      setMood('idle');
+    }
+  });
+
+  // 右键菜单
+  pet.addEventListener('contextmenu', (e) => { e.preventDefault(); API.menu(); });
+
+  // ---------- 动作 ----------
+  function doPet(){
+    busy = true;
+    meow();
+    setMood('happy', 1000);
+    setTimeout(() => setMood('love', 1400), 1000);
+    burst(8, '💕');
+    say(PET_LINES[Math.floor(Math.random()*PET_LINES.length)]);
+    // 连续摸太多次会害羞
+    petCount++;
+    clearTimeout(petCountTimer);
+    petCountTimer = setTimeout(() => petCount = 0, 8000);
+    if (petCount >= 4){
+      petCount = 0; clearTimeout(petCountTimer);
+      setTimeout(() => { busy = false; doShy(); }, 2600);
+      setTimeout(() => busy = false, 2600);
+      return;
+    }
+    setTimeout(() => busy = false, 2600);
+  }
+  function doFeed(){
+    busy = true;
+    meow();
+    setMood('eat', 4200);
+    burst(6, '🍪', 40);
+    say(FEED_LINES[Math.floor(Math.random()*FEED_LINES.length)], 3000);
+    setTimeout(() => { setMood('happy', 1200); burst(4, '💕'); }, 4300);
+    // 吃饱后兴奋跳一下
+    setTimeout(() => { doJump(); }, 5800);
+    setTimeout(() => busy = false, 7200);
+  }
+  function doSleep(){
+    if (mood === 'sleep'){ say('已经在睡啦~'); return; }
+    busy = true;
+    setMood('sleep');
+    zFloat();
+    say('ZZZ...', 1800);
+    const zint = setInterval(zFloat, 2200);
+    sleepTimer = setTimeout(() => {
+      clearInterval(zint);
+      setMood('surprise', 700);
+      say('醒啦醒啦~', 1600);
+      setTimeout(() => { busy = false; doStretch(); }, 900);
+    }, 6500 + Math.random()*3000);
+  }
+  function doLove(){
+    busy = true;
+    setMood('love', 1500);
+    burst(10, '💖', 80);
+    say(LOVE_LINES[Math.floor(Math.random()*LOVE_LINES.length)]);
+    setTimeout(() => busy = false, 1700);
+  }
+  function doReset(){
+    facing = 1; pet.classList.remove('facing-left');
+    setMood('idle'); say('归位啦~');
+    // 移到屏幕底部中央
+    moveWin((SCREEN_W - WIN_W)/2, SCREEN_H - WIN_H - 20);
+  }
+
+  // 更多互动动作
+  let petCount = 0, petCountTimer = null;
+  function doWave(greet){
+    busy = true;
+    setMood('wave', 1400);
+    meow();
+    say(greet ? '主人回来啦~' : WAVE_LINES[Math.floor(Math.random()*WAVE_LINES.length)]);
+    setTimeout(() => { busy = false; }, 1600);
+  }
+  function doShy(){
+    busy = true;
+    setMood('shy', 1600);
+    burst(5, '💗', 50);
+    say(SHY_LINES[Math.floor(Math.random()*SHY_LINES.length)]);
+    setTimeout(() => busy = false, 1800);
+  }
+  function doJump(){
+    busy = true;
+    setMood('jump', 900);
+    pet.classList.add('pop');
+    setTimeout(() => pet.classList.remove('pop'), 900);
+    meow();
+    say(JUMP_LINES[Math.floor(Math.random()*JUMP_LINES.length)]);
+    setTimeout(() => busy = false, 1100);
+  }
+  function doDance(){
+    busy = true;
+    setMood('dance');
+    // 左右摇摆
+    let step = 0;
+    const sway = setInterval(() => {
+      step++;
+      const angle = (step % 2 === 0 ? 1 : -1) * 10;
+      petInner.style.transform = 'rotate(' + angle + 'deg)';
+      if (step >= 7){ clearInterval(sway); petInner.style.transform = ''; }
+    }, 240);
+    meow();
+    say(DANCE_LINES[Math.floor(Math.random()*DANCE_LINES.length)]);
+    setTimeout(() => { busy = false; setMood('idle'); }, 1900);
+  }
+  function doPlay(){ summonToy(); }
+  function doStretch(){
+    if (mood !== 'idle' && mood !== 'sleep') return;
+    busy = true;
+    setMood('idle');
+    pet.classList.add('stretch');
+    say(STRETCH_LINES[Math.floor(Math.random()*STRETCH_LINES.length)]);
+    setTimeout(() => { pet.classList.remove('stretch'); busy = false; }, 800);
+  }
+
+  // ---------- 出门 = 派猫猫去旅行，回程自动收积分 ----------
+  let travelTimer = null;
+  let traveling = false;
+  function doTravel(){
+    if (busy) return;
+    busy = true;
+    stopWalk();
+    setMood('happy', 1600);
+    burst(8, '🧳');
+    say('派猫猫去旅行啦~ 带积分回来!', 2600);
+    const durMs = Math.max(5, (CFG.travelMin || 0.5)) * 60 * 1000;
+    const endAt = Date.now() + durMs;
+    showPanel(PCLOSE + '<h3>🧳 派猫猫旅行</h3>' +
+      '<div class="tip" id="travelTip">🐱 出发！正在路上收集积分能量…</div>' +
+      '<div class="rest"><div class="big" id="travelCount">--:--</div>' +
+      '<div class="sub" id="travelSub">回程倒计时，到点自动收积分</div></div>' +
+      '<div class="row"><button class="ghost" data-act="close">关闭面板</button></div>');
+    if (travelTimer) clearInterval(travelTimer);
+    traveling = true;
+    const tick = () => {
+      const left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      const m = String(Math.floor(left / 60)).padStart(2, '0');
+      const s = String(left % 60).padStart(2, '0');
+      const c = document.getElementById('travelCount');
+      if (c) c.textContent = m + ':' + s;
+      if (left <= 0){
+        clearInterval(travelTimer); travelTimer = null;
+        const tip = document.getElementById('travelTip');
+        const sub = document.getElementById('travelSub');
+        if (tip) tip.textContent = '🏠 到家的路上…正在收积分';
+        if (sub) sub.textContent = '稍候，马上回来';
+        say('我回来啦! 收积分中…', 2200);
+        setMood('love', 1600); burst(8, '✨');
+        try { API.travelCollect(); } catch(err){ finishTravel({ ok:false, msg:'调用失败' }); }
+      }
+    };
+    tick();
+    travelTimer = setInterval(tick, 1000);
+  }
+  function finishTravel(res){
+    busy = false;
+    traveling = false;
+    if (!res || !res.ok){
+      showPanel(PCLOSE + '<h3>🧳 派猫猫旅行</h3><div class="badge err">收积分失败</div>' +
+        '<div class="tip">' + escapeHtml((res && res.msg) || '未知错误') + '</div>' +
+        '<div class="row"><button class="ghost" data-act="close">关闭</button></div>');
+      say('这次没收成积分 😿');
+      return;
+    }
+    const total = (res.checkin || 0) + (res.gift || 0) + (res.comp || 0);
+    const lines = (res.details && res.details.length) ? res.details.join('　') : '今天没有可收的积分啦（都收过了~）';
+    showPanel(PCLOSE + '<h3>🧳 派猫猫旅行 · 回程</h3>' +
+      '<div class="tip">✨ 本次带回 <b>' + total + '</b> 积分！</div>' +
+      '<div class="tip" style="color:#9b8aa0">' + escapeHtml(lines) + '</div>' +
+      '<div class="row"><button data-act="wb-refresh">查看积分总览</button><button class="ghost" data-act="close">关闭</button></div>');
+    say('带回 ' + total + ' 积分! 喵~');
+    burst(10, '💰');
+  }
+  try { API.onTravelResult(finishTravel); } catch(e){}
+
+  // ---------- 隐藏：缩到托盘，点击托盘图标可恢复 ----------
+  function doHide(){
+    say('我先藏起来啦~ 点托盘图标叫我', 1800);
+    setTimeout(() => { try { API.hide(); } catch(e){} }, 700);
+  }
+
+  // ---------- 散步（移动整个窗口） ----------
+  function startWalk(dir, dur){
+    if (walkAnim) cancelAnimationFrame(walkAnim);
+    const startX = winX;
+    const baseY = winY;
+    const speed = 70;          // px/s 稍快一点更精神
+    const STEP = 7;            // 步频（越大踩步越快）
+    const AMP = 6;             // 弹跳幅度(px)
+    const t0 = performance.now();
+    facing = dir; pet.classList.toggle('facing-left', dir === -1);
+    setMood('idle');
+    pet.classList.add('walking');
+    // 散步时关掉呼吸缩放与过渡，改由下面的踩步动画逐帧表现“生动”
+    petInner.style.animation = 'none';
+    petInner.style.transition = 'none';
+    const flip = facing === -1 ? 'scaleX(-1) ' : '';
+    function step(now){
+      const t = (now - t0)/1000;
+      if (t >= dur/1000){
+        walkAnim = null;
+        petInner.style.transform = '';
+        petInner.style.transition = '';
+        petInner.style.animation = '';
+        pet.classList.remove('walking');
+        return;
+      }
+      const x = startX + dir * speed * t;
+      const bob = -Math.abs(Math.sin(t * STEP)) * AMP;      // 上下小跳 = 踩步
+      const waddle = Math.sin(t * STEP) * 4;                // 左右轻微摇摆 = 摇摇摆摆
+      const squash = 1 + Math.cos(t * STEP) * 0.04;         // 落地时压扁一点点
+      petInner.style.transform = flip + 'translateY(' + bob.toFixed(2) + 'px) rotate(' + waddle.toFixed(2) + 'deg) scale(1,' + squash.toFixed(3) + ')';
+      moveWin(x, baseY);
+      walkAnim = requestAnimationFrame(step);
+    }
+    walkAnim = requestAnimationFrame(step);
+  }
+  function stopWalk(){
+    if (walkAnim){ cancelAnimationFrame(walkAnim); walkAnim = null; }
+    petInner.style.transform = '';
+    petInner.style.transition = '';
+    petInner.style.animation = '';
+    pet.classList.remove('walking');
+  }
+
+  // ---------- 自动行为 ----------
+  function scheduleTalk(){
+    setTimeout(() => {
+      if (!busy && mood === 'idle'){
+        say(TALK[Math.floor(Math.random()*TALK.length)], 2400);
+        if (Math.random() < 0.35){
+          const opts = ['happy','love','surprise','roll'];
+          const m = opts[Math.floor(Math.random()*opts.length)];
+          setMood(m, m === 'roll' ? 1500 : 1100);
+        }
+      }
+      scheduleTalk();
+    }, 11000 + Math.random()*11000);
+  }
+  function scheduleAuto(){
+    setTimeout(() => {
+      if (!busy && mood === 'idle' && !walkAnim){
+        const r = Math.random();
+        if (r < 0.5){
+          // 散步：沿屏幕底部来回走，撞边转向
+          const dir = (winX > (SCREEN_W-WIN_W)/2) ? -1 : 1;
+          const dur = 2000 + Math.random()*2500;
+          startWalk(dir, dur);
+          setTimeout(() => stopWalk(), dur);
+        } else if (r < 0.72){
+          busy = true;
+          setMood('roll', 1800);
+          setTimeout(() => busy = false, 2000);
+        } else if (r < 0.88){
+          setMood('happy', 1000);
+        } else {
+          doSleep();
+        }
+      }
+      scheduleAuto();
+    }, 14000 + Math.random()*14000);
+  }
+  scheduleTalk();
+  scheduleAuto();
+
+  // 动作分发（右键菜单 + 圆形按钮共用）
+  function dispatchAct(act){
+    stopWalk();
+    if (act === 'feed') doFeed();
+    else if (act === 'pet') doPet();
+    else if (act === 'sleep') doSleep();
+    else if (act === 'reset') doReset();
+    else if (act === 'wave') doWave();
+    else if (act === 'shy') doShy();
+    else if (act === 'jump') doJump();
+    else if (act === 'dance') doDance();
+    else if (act === 'play') doPlay();
+    else if (act === 'size-small'){ petScale = 0.6; applySize(); }
+    else if (act === 'size-mid'){ petScale = DEFAULT_SCALE; applySize(); }
+    else if (act === 'size-large'){ petScale = 1.15; applySize(); }
+    else if (act === 'help') showHelp();
+    else if (act === 'trivia') showTrivia();
+    else if (act === 'breathe') showBreath();
+    else if (act === 'checkmail') doCheckMail();
+    else if (act === 'settings') showSettings();
+    else if (act === 'wb-panel') showWbPanel();
+    else if (act === 'wb-refresh'){ say('查积分中…'); try{ API.wbRefresh(); }catch(e){} }
+    else if (act === 'wb-checkin') doWbCheckin();
+    else if (act === 'wb-claim-gift') doWbClaimGift();
+    else if (act === 'wb-claim-comp') doWbClaimComp();
+    else if (act === 'pet-cheese') switchPet('cheese');
+    else if (act === 'pet-leopard') switchPet('leopard');
+    else if (act === 'pet-abyssinian') switchPet('abyssinian');
+    else if (act === 'pet-next'){
+      const order = ['cheese','leopard','abyssinian'];
+      switchPet(order[(order.indexOf(currentPet)+1)%order.length]);
+    }
+    else if (act === 'goout') doTravel();
+    else if (act === 'hide') doHide();
+  }
+  try { API.onAct((act) => dispatchAct(act)); } catch(e){}
+
+  closebtn.addEventListener('click', () => { try { API.quit(); } catch(e){} });
+  document.getElementById('btnGoOut').addEventListener('click', (e) => { e.stopPropagation(); doTravel(); });
+  document.getElementById('btnHide').addEventListener('click', (e) => { e.stopPropagation(); doHide(); });
+  const moreMenu = document.getElementById('moreMenu');
+  const btnMore = document.getElementById('btnMore');
+  function toggleMoreMenu(show){
+    const open = show == null ? !moreMenu.classList.contains('show') : show;
+    moreMenu.classList.toggle('show', open);
+    btnMore.classList.toggle('active', open);
+  }
+  btnMore.addEventListener('click', (e) => { e.stopPropagation(); toggleMoreMenu(); });
+  moreMenu.querySelectorAll('button[data-act]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const act = btn.dataset.act;
+      if (act) dispatchAct(act);
+      toggleMoreMenu(false);
+    });
+  });
+  // 点其他地方时收起更多菜单
+  document.addEventListener('click', (e) => {
+    if (!floatActions.contains(e.target)) toggleMoreMenu(false);
+  });
+
+  // ============ 功能模块：提醒 / 求助 / 冷知识 / 呼吸 / 邮件 ============
+  const panel = document.getElementById('panel');
+  const CFG = { remind: true, workMin: 25, drinkMin: 30, triviaOnRest: true, sound: true, travelMin: 0.5 };
+  // WB 暴富喵管家数据
+  let wbData = null;            // 最近一次积分总览
+  let lastWbRemind = '';        // 去重：今日已提醒过的内容
+  let wbPanelOpen = false;
+  try { API.getCfg().then((c) => { if (c){ Object.assign(CFG, c); if (CFG.pet && SPRITES[CFG.pet]) currentPet = CFG.pet; } }); } catch(e){}
+  function saveCfg(){ try { API.saveCfg(CFG); } catch(e){} }
+  const PCLOSE = '<button class="close-x" data-act="close">×</button>';
+
+  function showPanel(html){ panel.innerHTML = html; panel.classList.add('show'); }
+  function closePanel(){ panel.classList.remove('show'); wbPanelOpen = false; }
+  function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  // ---- 冷知识 ----
+  let FACTS = [];
+  async function loadFacts(){
+    try {
+      const arr = await API.getFacts();
+      if (Array.isArray(arr) && arr.length) FACTS = arr;
+    } catch(e){ console.log('loadFacts err', e); }
+  }
+  loadFacts();
+  let lastFact = -1;
+  function showTrivia(){
+    if (!FACTS.length){
+      loadFacts();
+      showPanel(PCLOSE + '<h3>🧠 冷知识时间</h3><div class="tip">冷知识正在路上，稍后再点我哦~</div>' +
+        '<div class="row"><button data-act="trivia">再来一条</button><button class="ghost" data-act="close">关闭</button></div>');
+      return;
+    }
+    let i = Math.floor(Math.random()*FACTS.length);
+    if (i === lastFact) i = (i+1)%FACTS.length;
+    lastFact = i;
+    showPanel(PCLOSE + '<h3>🧠 冷知识时间</h3><div class="tip">' + FACTS[i] + '</div>' +
+      '<div class="row"><button data-act="trivia">再来一条</button><button class="ghost" data-act="close">关闭</button></div>');
+    say('涨知识啦~');
+  }
+
+  // ---- 求助面板 ----
+  function showHelp(){
+    showPanel(PCLOSE + '<h3>💡 卡壳了？试试这几招</h3>' +
+      '<div class="tip"><b>1. 写下来</b>：把卡点用一句话写清楚，很多问题在写的过程中就解开了（橡皮鸭调试法）。</div>' +
+      '<div class="tip"><b>2. 拆小块</b>：把任务拆成 3 个 15 分钟能干完的小步骤，只做第一步。</div>' +
+      '<div class="tip"><b>3. 换脑子</b>：去做 5 分钟别的事（喝水/散步/看冷知识），让大脑后台处理。</div>' +
+      '<div class="tip"><b>4. 去求助</b>：把「上下文 + 卡点 + 已尝试方案」发给同事/文档/AI，比闷头想快得多。</div>' +
+      '<div class="row"><button data-act="breathe">🧘 呼吸放松</button><button data-act="trivia">🧠 冷知识</button><button class="ghost" data-act="close">关闭</button></div>');
+    say('别慌，拆开做~');
+  }
+
+  // ---- 呼吸放松 ----
+  let breathTimer = null;
+  function showBreath(){
+    showPanel(PCLOSE + '<h3>🧘 呼吸放松（4-4-4-4）</h3>' +
+      '<div class="breath"><div class="circle" id="breathCircle">准备</div>' +
+      '<div class="phase" id="breathPhase">吸气 4s · 屏息 4s · 呼气 4s · 停顿 4s</div>' +
+      '<div class="row"><button data-act="breath-start">开始</button><button class="ghost" data-act="breath-stop">停止</button></div></div>');
+  }
+  function startBreath(){
+    const circle = document.getElementById('breathCircle');
+    const phase = document.getElementById('breathPhase');
+    if (!circle || !phase) return;
+    stopBreath();
+    const steps = [
+      { t:'吸气', scale:1.35 },
+      { t:'屏息', scale:1.35 },
+      { t:'呼气', scale:1 },
+      { t:'停顿', scale:1 },
+    ];
+    let i = 0;
+    const run = () => {
+      const s = steps[i % steps.length];
+      circle.style.transition = 'transform 4s ease-in-out';
+      circle.style.transform = 'scale(' + s.scale + ')';
+      phase.textContent = s.t;
+      i++;
+    };
+    run();
+    breathTimer = setInterval(run, 4000);
+  }
+  function stopBreath(){
+    if (breathTimer){ clearInterval(breathTimer); breathTimer = null; }
+    const c = document.getElementById('breathCircle');
+    if (c){ c.style.transition = 'transform .3s'; c.style.transform = 'scale(1)'; }
+    const p = document.getElementById('breathPhase');
+    if (p) p.textContent = '已停止，放松一下~';
+  }
+
+  // ---- 休息 / 喝水提醒 ----
+  let workActive = 0, drinkActive = 0, restNagged = false, restIntv = null, wasAway = false;
+  function fireRest(){
+    const fact = FACTS.length ? FACTS[Math.floor(Math.random()*FACTS.length)] : '冷知识加载中~';
+    showPanel(PCLOSE + '<h3>☕ 休息一下</h3>' +
+      '<div class="tip">连续工作 ' + CFG.workMin + ' 分钟啦，起来动动脖子、看看远处~</div>' +
+      (CFG.triviaOnRest ? '<div class="tip" style="color:#9b8aa0">冷知识：' + fact + '</div>' : '') +
+      '<div class="row"><button data-act="rest-start">休息 5 分钟</button><button class="ghost" data-act="close">稍后再说</button></div>');
+    say('该休息啦~ 让我陪着你');
+    burst(6, '☕');
+  }
+  function startRest(){
+    clearInterval(restIntv);
+    const total = 300;
+    let left = total;
+    const fact = FACTS.length ? FACTS[Math.floor(Math.random()*FACTS.length)] : '冷知识加载中~';
+    setMood('sleep');
+    const tick = () => {
+      const m = String(Math.floor(left/60)).padStart(2,'0');
+      const s = String(left%60).padStart(2,'0');
+      showPanel(PCLOSE + '<div class="rest"><div class="big">' + m + ':' + s + '</div>' +
+        '<div class="sub">休息中……起司陪你打盹 💤</div>' +
+        (CFG.triviaOnRest ? '<div class="tip" style="color:#9b8aa0">' + fact + '</div>' : '') + '</div>');
+      if (left <= 0){
+        clearInterval(restIntv);
+        setMood('idle');
+        closePanel();
+        say('休息好啦，满血复活 ⚡');
+        workActive = 0; drinkActive = 0; restNagged = false;
+        return;
+      }
+      left--;
+    };
+    tick();
+    restIntv = setInterval(tick, 1000);
+  }
+  function fireDrink(){
+    say('💧 该喝水啦，喝口水再继续~');
+    burst(8, '💧');
+  }
+  function pollIdle(){
+    if (!CFG.remind) return;
+    let idle = 0;
+    try { idle = API.idle(); } catch(e){}
+    if (idle < 60) {
+      workActive += 5; drinkActive += 5;
+      if (!restNagged && workActive >= CFG.workMin*60 && !panel.classList.contains('show')){
+        restNagged = true; workActive = 0;
+        fireRest();
+      }
+      if (drinkActive >= CFG.drinkMin*60){
+        drinkActive = 0;
+        fireDrink();
+      }
+    } else if (idle > 120) {
+      workActive = 0; drinkActive = 0; restNagged = false;
+      wasAway = true;
+    } else if (idle < 60 && wasAway && !busy && mood === 'idle') {
+      wasAway = false;
+      doWave(true);
+    }
+  }
+  setInterval(pollIdle, 5000);
+
+  // ---- Outlook 邮件助手 ----
+  let mailRecentMode = false;
+  function doCheckMail(mode){
+    mailRecentMode = (mode === 'recent');
+    const tip = mailRecentMode ? '正在读取最近邮件（含已读），用于测试预处理…' : '正在读取未读邮件…';
+    showPanel(PCLOSE + '<h3>📧 Outlook 邮件助手</h3><div class="empty">' + tip + '</div>');
+    try { API.checkMail(mailRecentMode ? { mode: 'recent', recentCount: 10 } : {}); }
+    catch(e){ showMailErr('无法调用邮件服务'); }
+  }
+  function showMailErr(msg){
+    showPanel(PCLOSE + '<h3>📧 Outlook 邮件助手</h3><div class="badge err">读取失败</div>' +
+      '<div class="tip">' + escapeHtml(msg) + '</div>' +
+      '<div class="tip" style="color:#9b8aa0">可能原因：未安装/未配置 Outlook、弹出了安全提示，或邮箱为空。</div>');
+  }
+  function mailNeedsReply(m){
+    return /urgent|asap|deadline|尽快|急|截止|确认|please reply|请回复|请答复|回复|回信|答复|action|需要|帮忙|麻烦|question|问题|feedback|意见|review|approval|审批|安排|记得|别忘|确认下|定一下|看下/i.test((m.subject||'') + ' ' + (m.body||''));
+  }
+  function mailPlan(m){
+    const s = (m.subject||'') + ' ' + (m.body||'');
+    const hits = [];
+    const d1 = s.match(/(?:本周|下周|周[一二三四五六天末]|今天|明天|\d+月\d+日|截止[^，。;；]*|deadline[^，。;；]*|due[^，。;；]*|ddl[^，。;；]*)/i);
+    if (d1) hits.push('🗓 ' + d1[0]);
+    const d2 = s.match(/(?:会议|meeting|周会|同步|安排|schedule|对齐|评审|审批|上线|待办|todo)/i);
+    if (d2) hits.push('📌 ' + d2[0]);
+    return hits.join(' ');
+  }
+  function showMailResult(data){
+    if (!data.ok){ showMailErr(data.msg); return; }
+    const es = data.emails || [];
+    if (!es.length){
+      showPanel(PCLOSE + '<h3>📧 Outlook 邮件助手</h3>' +
+        '<div class="empty">收件箱没有未读邮件 🎉</div>' +
+        '<div class="tip" style="color:#9b8aa0">想测试「预处理/分类」功能？可以读取最近 10 封邮件（含已读）来跑一遍规则。</div>' +
+        '<div class="row"><button data-act="checkmail-recent">📋 读取最近邮件测试预处理</button><button class="ghost" data-act="close">关闭</button></div>');
+      return;
+    }
+    const unread = es.filter(m => !m.recent);
+    const recent = es.filter(m => m.recent);
+    const need = es.filter(mailNeedsReply);
+    let html = PCLOSE + '<h3>📧 Outlook 邮件助手</h3>';
+    if (unread.length) html += '<div class="badge ok">' + unread.length + ' 封未读</div> ';
+    if (recent.length) html += '<div class="badge">' + recent.length + ' 封最近（已读/测试）</div> ';
+    if (need.length) html += '<div class="badge">' + need.length + ' 封建议回复</div>';
+    html += '<div class="tip" style="color:#9b8aa0">按「建议回复 / 计划线索」帮你快速扫一遍~</div>';
+    es.forEach((m) => {
+      const tag = m.recent ? '<span class="badge">已读/最近</span>' : '<span class="badge ok">未读</span>';
+      const reply = mailNeedsReply(m) ? '<span class="badge">建议回复</span>' : '';
+      const plan = mailPlan(m);
+      const planHtml = plan ? '<span class="badge plan">' + escapeHtml(plan) + '</span>' : '';
+      const openBtn = m.entryId ? ('<button class="mail-open" data-act="open-mail" data-entryid="' + escapeHtml(m.entryId) + '">在 Outlook 中打开</button>') : '';
+      html += '<div class="mail"><div class="sub">' + escapeHtml(m.subject || '(无主题)') + tag + reply + '</div>' +
+        '<div class="meta">' + escapeHtml(m.sender||'?') + ' · ' + escapeHtml(m.time||'') + '</div>' +
+        (planHtml ? '<div>' + planHtml + '</div>' : '') +
+        '<div style="font-size:11px;color:#9b8aa0">' + escapeHtml((m.body||'').slice(0,90)) + '</div>' +
+        openBtn + '</div>';
+    });
+    html += '<div class="row"><button data-act="checkmail">刷新未读</button><button data-act="checkmail-recent">📋 最近邮件</button><button class="ghost" data-act="close">关闭</button></div>';
+    showPanel(html);
+  }
+  try { API.onMail(showMailResult); } catch(e){}
+  try { API.onOpenMailResult((res) => {
+    const btns = panel.querySelectorAll('button[data-act="open-mail"]');
+    btns.forEach((btn) => { btn.disabled = false; btn.textContent = '在 Outlook 中打开'; });
+    if (res && res.ok){ say('已打开 Outlook 邮件'); }
+    else { say('打开失败：' + ((res && res.msg) || '未知错误').slice(0, 30)); }
+  }); } catch(e){}
+
+  // ---- 设置 ----
+  function showSettings(){
+    const on = CFG.remind, to = CFG.triviaOnRest, so = CFG.sound;
+    showPanel(PCLOSE + '<h3>⚙️ 提醒设置</h3>' +
+      '<div class="row"><label class="switch"><input type="checkbox" id="swRemind" ' + (on?'checked':'') + '><span class="track"></span> 休息/喝水提醒</label></div>' +
+      '<div class="row"><label class="switch"><input type="checkbox" id="swTrivia" ' + (to?'checked':'') + '><span class="track"></span> 休息时推送冷知识</label></div>' +
+      '<div class="row"><label class="switch"><input type="checkbox" id="swSound" ' + (so?'checked':'') + '><span class="track"></span> 喵叫音效</label></div>' +
+      '<div class="tip">工作 ' + CFG.workMin + ' 分钟提醒休息，' + CFG.drinkMin + ' 分钟提醒喝水；离开电脑 2 分钟以上自动重置计时。</div>' +
+      '<div class="row"><span style="font-size:12px;color:#9b8aa0">派猫旅行时长：</span>' +
+      '<label class="switch"><input type="radio" name="travelMin" value="0.5" ' + (CFG.travelMin==0.5?'checked':'') + '><span class="track"></span>短</label>' +
+      '<label class="switch"><input type="radio" name="travelMin" value="2" ' + (CFG.travelMin==2?'checked':'') + '><span class="track"></span>中</label>' +
+      '<label class="switch"><input type="radio" name="travelMin" value="5" ' + (CFG.travelMin==5?'checked':'') + '><span class="track"></span>长</label></div>' +
+      '<div class="row"><button class="ghost" data-act="close">关闭</button></div>');
+    setTimeout(() => {
+      const s1 = document.getElementById('swRemind');
+      const s2 = document.getElementById('swTrivia');
+      const s3 = document.getElementById('swSound');
+      if (s1) s1.addEventListener('change', () => { CFG.remind = s1.checked; saveCfg(); say(CFG.remind ? '好啦，我会盯着你休息~' : '提醒已暂停'); });
+      if (s2) s2.addEventListener('change', () => { CFG.triviaOnRest = s2.checked; saveCfg(); });
+      if (s3) s3.addEventListener('change', () => { CFG.sound = s3.checked; saveCfg(); say(CFG.sound ? '喵~ 我会叫啦' : '静音啦'); });
+      const trav = document.querySelectorAll('input[name="travelMin"]');
+      trav.forEach((r) => r.addEventListener('change', () => {
+        if (r.checked){ CFG.travelMin = parseFloat(r.value) || 0.5; saveCfg(); say('旅行时长设为 ' + CFG.travelMin + ' 分钟'); }
+      }));
+    }, 0);
+  }
+
+  // ---- 暴富喵管家（WB 积分 / 签到提醒） ----
+  function wbStatusLine(){
+    if (!wbData) return '<div class="empty">还没拿到积分数据，正在连接…</div>';
+    if (wbData.error) return '<div class="badge err">' + escapeHtml(wbData.error) + '</div>';
+    const ck = wbData.checkin || {};
+    const gift = wbData.gift || {};
+    const comp = wbData.compensation || {};
+    const total = ck.total_credits != null ? ck.total_credits : '?';
+    const signed = ck.today_checked_in ? '是 ✅' : '否 ❌';
+    const giftTxt = gift.claimed ? ('已领取（' + (gift.credit_num || '?') + ' 积分）') : ('可领取！' + (gift.credit_num || '?') + ' 积分');
+    const compTxt = comp.active ? ('可领取！' + (comp.credit_num || comp.amount || '?') + ' 积分') : '不可领';
+    let html = '<div class="mail"><div class="sub">💰 暴富喵积分总览</div>';
+    html += '<div class="tip">📅 今日签到：' + signed + '　连续 <b>' + (ck.streak_days || 0) + '</b> 天</div>';
+    html += '<div class="tip">🪙 日签累计积分：<b>' + total + '</b></div>';
+    html += '<div class="tip">🎁 礼包：' + giftTxt + '</div>';
+    html += '<div class="tip">🎫 补偿：' + compTxt + '</div>';
+    if (ck.theme_name) html += '<div class="tip" style="color:#9b8aa0">本期活动：' + escapeHtml(ck.theme_name) + ' / ' + escapeHtml(ck.activity_name || '') + '</div>';
+    if (ck.end_time) html += '<div class="tip" style="color:#9b8aa0">活动倒计时至：' + escapeHtml(ck.end_time) + '</div>';
+    if (ck.action_button && ck.action_button.show) html += '<div class="tip" style="color:#9b8aa0">活动入口：' + escapeHtml(ck.action_button.text) + '</div>';
+    html += '</div>';
+    return html;
+  }
+  function showWbPanel(){
+    wbPanelOpen = true;
+    const ck = (wbData && wbData.checkin) || {};
+    const gift = (wbData && wbData.gift) || {};
+    const comp = (wbData && wbData.compensation) || {};
+    let buttons = '';
+    buttons += '<button data-act="wb-checkin"' + (ck.today_checked_in ? ' disabled' : '') + '>' + (ck.today_checked_in ? '今日已签到 ✅' : '✅ 今日签到') + '</button> ';
+    buttons += '<button data-act="wb-claim-gift"' + (gift.claimed ? ' disabled' : '') + '>' + (gift.claimed ? '礼包已领 ✅' : '🎁 领礼包') + '</button> ';
+    buttons += '<button data-act="wb-claim-comp"' + (!comp.active ? ' disabled' : '') + '>' + (comp.active ? '🎫 领补偿' : '补偿不可领') + '</button>';
+    showPanel(PCLOSE + '<h3>💰 暴富喵管家</h3>' + wbStatusLine() +
+      '<div class="row">' + buttons + '</div>' +
+      '<div class="row"><button data-act="wb-refresh">🔄 刷新</button><button class="ghost" data-act="close">关闭</button></div>');
+    say('这是你的积分小金库~');
+  }
+  function doWbCheckin(){ say('帮你签到中…'); try { API.wbCheckin(); } catch(e){ say('出错了'); } }
+  function doWbClaimGift(){ say('领取礼包中…'); try { API.wbClaimGift(); } catch(e){ say('出错了'); } }
+  function doWbClaimComp(){ say('领取补偿中…'); try { API.wbClaimComp(); } catch(e){ say('出错了'); } }
+  function handleWbResult(res){
+    const t = res.type;
+    if (res.ok){
+      if (t === 'checkin'){ say('✅ 签到成功，积分到手！'); burst(6, '💰'); }
+      else if (t === 'gift'){ say('✅ 礼包领取成功！'); burst(6, '🎁'); }
+      else if (t === 'comp'){ say('✅ 补偿领取成功！'); burst(6, '🎫'); }
+    } else {
+      const msg = (res.data && (res.data.msg || (res.data.data && res.data.data.msg))) || '操作未成功';
+      say('⚠️ ' + String(msg).slice(0, 30));
+    }
+    if (wbPanelOpen) showWbPanel();
+  }
+  function updateWb(data){
+    wbData = data;
+    if (wbPanelOpen) showWbPanel();
+    if (!data || data.error) return;
+    const ck = data.checkin || {};
+    const gift = data.gift || {};
+    const comp = data.compensation || {};
+    // 智能提醒：去重到「当天 + 类型」，避免每次刷新都打扰
+    const dayKey = new Date().toDateString();
+    let key = null, remind = null;
+    if (!ck.today_checked_in){ key = 'sign_' + dayKey; remind = () => say('今天还没签到哦，点菜单「暴富喵管家」领积分~', 3000); }
+    else if (!gift.claimed && gift.credit_num){ key = 'gift_' + dayKey; remind = () => { say('有 ' + gift.credit_num + ' 积分礼包待领取！', 3000); burst(5, '🎁'); }; }
+    else if (comp.active){ key = 'comp_' + dayKey; remind = () => say('有补偿积分可领取啦~', 3000); }
+    else { key = 'done_' + dayKey; remind = () => say('今天积分已收齐，等明天能量恢复~ 想放松就看冷知识?', 2600); }
+    if (lastWbRemind !== key){
+      lastWbRemind = key;
+      setTimeout(remind, 1500);
+    }
+  }
+  try { API.onWb(updateWb); API.onWbResult(handleWbResult); } catch(e){}
+
+  // ---- 面板按钮统一分发 ----
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const a = b.getAttribute('data-act');
+    if (a === 'open-mail'){
+      const eid = b.getAttribute('data-entryid');
+      if (eid){
+        b.disabled = true; b.textContent = '正在打开…';
+        try { API.openMail(eid); } catch(err){ b.disabled = false; b.textContent = '在 Outlook 中打开'; say('打开失败'); }
+      }
+      return;
+    }
+    if (a !== 'close' && !a.startsWith('wb-')) wbPanelOpen = false;
+    if (a === 'close'){ if (traveling){ traveling = false; if (travelTimer){ clearInterval(travelTimer); travelTimer = null; } busy = false; say('旅行取消啦~'); } closePanel(); }
+    else if (a === 'trivia') showTrivia();
+    else if (a === 'help') showHelp();
+    else if (a === 'breathe') showBreath();
+    else if (a === 'breath-start') startBreath();
+    else if (a === 'breath-stop') stopBreath();
+    else if (a === 'rest-start') startRest();
+    else if (a === 'checkmail') doCheckMail();
+    else if (a === 'checkmail-recent') doCheckMail('recent');
+    else if (a === 'settings') showSettings();
+    else if (a === 'wb-refresh'){ say('查积分中…'); try{ API.wbRefresh(); }catch(e){} }
+    else if (a === 'wb-checkin') doWbCheckin();
+    else if (a === 'wb-claim-gift') doWbClaimGift();
+    else if (a === 'wb-claim-comp') doWbClaimComp();
+  });
+
+  applySize(); // 让窗口与猫的初始尺寸对齐
+  setMood('idle');
+  setTimeout(() => doWave(true), 600);
+})();
+</script>
+</body>
+</html>
