@@ -41,4 +41,8 @@ contextBridge.exposeInMainWorld('petAPI', {
   // 派猫猫旅行：回程自动收积分（日签 + 礼包 + 补偿）
   travelCollect: () => ipcRenderer.send('wb-travel-collect'),
   onTravelResult: (cb) => ipcRenderer.on('wb-travel-result', (ev, data) => cb(data)),
+  // ===== 背单词 =====
+  getWords: () => ipcRenderer.invoke('pet-getwords'),
+  getVocab: () => ipcRenderer.invoke('pet-getvocab'),
+  saveVocab: (data) => ipcRenderer.invoke('pet-savevocab', data),
 });

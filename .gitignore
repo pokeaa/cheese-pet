@@ -14,6 +14,9 @@ generated-images/
 # WorkBuddy agent 工作數據（含個人記憶/自動化）
 .workbuddy/
 
+# Trae IDE 內部數據（非項目源碼）
+.trae/
+
 # 系統/依賴
 node_modules/
 *.log

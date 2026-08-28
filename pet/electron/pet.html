@@ -65,7 +65,8 @@
 
   /* 参考图风格的圆形快捷按钮 */
   .float-actions{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;gap:7px;z-index:50;
-    pointer-events:auto}
+    pointer-events:auto;opacity:0;transition:opacity .2s ease}
+  .stage:hover .float-actions{opacity:1}
   .action-btn{width:48px;height:48px;border-radius:50%;border:0;padding:0;margin:0;cursor:pointer;
     background:#fff8e7;color:#8b5a3c;display:flex;flex-direction:column;align-items:center;justify-content:center;
     box-shadow:0 3px 9px rgba(100,70,50,.24);transition:transform .12s,background .15s;user-select:none;-webkit-user-select:none}
@@ -75,7 +76,7 @@
   .action-btn .txt{font-size:11px;line-height:1;font-weight:600}
   .action-btn.active{background:#ffe4b8}
   /* 更多功能展开菜单（置于三个主按钮下方，避免与「功能/出门/隐藏」重叠） */
-  .more-menu{position:absolute;top:164px;right:0;display:none;grid:repeat(2,44px)/repeat(4,44px);
+  .more-menu{position:absolute;top:164px;right:0;display:none;grid:repeat(2,44px)/repeat(5,44px);
     gap:7px;z-index:51}
   .more-menu.show{display:grid;animation:menuIn .18s ease}
   @keyframes menuIn{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:translateY(0)}}
@@ -122,6 +123,72 @@
   .switch input:checked + .track{background:#e07a8a}
   .switch input:checked + .track::after{left:17px}
 
+  /* 背单词 */
+  .vocab-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .vocab-head .lv{font-weight:600;color:#c2405a}
+  .vocab-head .sub{font-size:11px;color:#9b8aa0}
+  .vocab-bar{height:8px;border-radius:999px;background:#f0e4e6;overflow:hidden;margin:4px 0 6px}
+  .vocab-bar > i{display:block;height:100%;background:linear-gradient(90deg,#f0a8b8,#e07a8a);border-radius:999px;transition:width .4s ease}
+  .vocab-stat{display:flex;gap:10px;font-size:12px;color:#9b8aa0;margin-bottom:8px;flex-wrap:wrap}
+  .vocab-stat b{color:#c2405a}
+  .vocab-card{--vocab-size:1;perspective:700px;min-height:calc(160px * var(--vocab-size));margin:4px 0 10px;cursor:pointer}
+  .vocab-card-inner{position:relative;width:100%;min-height:calc(160px * var(--vocab-size));transform-style:preserve-3d;transition:transform .5s ease}
+  .vocab-card.flipped .vocab-card-inner{transform:rotateY(180deg)}
+  .vocab-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    background:#faf5f6;border-radius:12px;padding:10px 12px;box-shadow:0 2px 8px rgba(160,120,130,.12)}
+  .vocab-face .w{font-size:calc(26px * var(--vocab-size));font-weight:700;color:#5b4a55;line-height:1.2}
+  .vocab-face .ph{font-size:calc(15px * var(--vocab-size));color:#c2405a;margin-top:3px}
+  .vocab-face .pos{font-size:calc(11px * var(--vocab-size));color:#9b8aa0;margin-top:2px}
+  .vocab-face .m{font-size:calc(14px * var(--vocab-size));color:#5b4a55;margin-top:4px;line-height:1.5}
+  .vocab-face .ex{font-size:calc(12px * var(--vocab-size));color:#7a6a80;margin-top:6px;line-height:1.5;font-style:italic}
+  .vocab-face .excn{font-size:calc(11px * var(--vocab-size));color:#9b8aa0;margin-top:2px}
+  .vocab-face .hint-flip{font-size:10px;color:#bbb;position:absolute;bottom:6px;right:10px}
+  .vocab-back{transform:rotateY(180deg)}
+  .vocab-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 8px}
+  .vocab-opt{appearance:none;border:1.5px solid #eee;background:#fff;color:#5b4a55;font-size:13px;
+    padding:9px 10px;border-radius:10px;cursor:pointer;transition:all .12s;text-align:left;line-height:1.4}
+  .vocab-opt:hover{border-color:#f0a8b8;background:#fff8f9}
+  .vocab-opt.correct{border-color:#7fcf9a;background:#e2f6e8;color:#2f8f5b}
+  .vocab-opt.wrong{border-color:#e8a0a0;background:#ffe3e0;color:#c2403a}
+  .vocab-opt:disabled{cursor:default}
+  .vocab-foot{display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:12px;color:#9b8aa0;flex-wrap:wrap}
+  .vocab-lvrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;margin:3px 0;background:#faf5f6}
+  .vocab-lvrow.cur{background:#fff0d0;outline:1.5px solid #f0c878}
+  .vocab-lvrow .name{font-weight:600;color:#5b4a55;flex:1}
+  .vocab-lvrow .pbar{width:70px;height:6px;border-radius:999px;background:#f0e4e6;overflow:hidden}
+  .vocab-lvrow .pbar > i{display:block;height:100%;background:#e07a8a}
+  .vocab-lvrow .pct{font-size:11px;color:#9b8aa0;min-width:34px;text-align:right}
+  .vocab-err{background:#faf5f6;border-radius:9px;padding:7px 9px;margin:4px 0;font-size:12px}
+  .vocab-err .w{font-weight:600;color:#5b4a55}
+  .vocab-err .ph{font-size:11px;color:#c2405a;margin:0 4px}
+  .vocab-err .m{color:#7a6a80}
+  .vocab-err .meta{font-size:10px;color:#bbb;margin-top:2px}
+  .vocab-tipbox{background:#fff8e7;border-radius:11px;padding:10px 12px;margin:6px 0;border-left:4px solid #f0c878}
+  .vocab-tipbox .tt{font-weight:700;color:#8b5a3c;margin-bottom:4px}
+  .vocab-tipbox .dd{font-size:13px;color:#5b4a55;line-height:1.6}
+  .vocab-tipbox .ee{font-size:12px;color:#7a6a80;margin-top:5px}
+  .vocab-tipbox .cc{font-size:11px;color:#9b8aa0}
+  .vocab-explain{background:#f8f0f1;border-radius:11px;padding:10px 12px;margin:6px 0;border-left:4px solid #e07a8a}
+  .vocab-explain .explain-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+  .vocab-explain .explain-head b{color:#5b4a55;font-size:15px}
+  .vocab-explain .explain-meaning{font-size:13px;color:#5b4a55;line-height:1.6;margin:4px 0}
+  .vocab-explain .explain-ex{font-size:12px;color:#7a6a80;margin-top:6px;line-height:1.5;font-style:italic}
+  .vocab-explain .explain-excn{font-size:11px;color:#9b8aa0;margin-top:2px}
+  .vocab-explain .explain-wrong{font-size:12px;color:#c2403a;margin-top:6px;padding:4px 8px;background:#ffe3e0;border-radius:7px}
+  .pron-btn{appearance:none;border:0;background:#e07a8a;color:#fff;font-size:14px;width:28px;height:28px;border-radius:50%;cursor:pointer;transition:transform .12s;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0;flex-shrink:0}
+  .pron-btn:hover{transform:scale(1.1)}
+  .pron-btn:active{transform:scale(.95)}
+  .pron-btn.slow{background:#f0a8b8;font-size:13px}
+  .vocab-resize-handle{position:absolute;bottom:0;right:0;width:22px;height:22px;cursor:nwse-resize;
+    display:flex;align-items:flex-end;justify-content:flex-end;z-index:5;
+    opacity:.5;transition:opacity .15s}
+  .vocab-resize-handle:hover{opacity:1}
+  .vocab-resize-handle::after{content:"";width:14px;height:14px;
+    background:linear-gradient(135deg,transparent 50%,#c2405a 50%,#c2405a 60%,transparent 60%,transparent 70%,#c2405a 70%,#c2405a 80%,transparent 80%);
+    border-bottom-right-radius:12px}
+  .vocab-card.resizing{cursor:nwse-resize;user-select:none;-webkit-user-select:none}
+
   /* 呼吸练习 */
   .breath{display:flex;flex-direction:column;align-items:center;padding:8px 0}
   .breath .circle{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#ffdbe4 0%,#ffc2d4 70%);
@@ -152,6 +219,7 @@
       <button class="action-btn" data-act="checkmail" title="邮件"><span class="icon">📧</span><span class="txt">邮件</span></button>
       <button class="action-btn" data-act="help" title="求助"><span class="icon">💡</span><span class="txt">求助</span></button>
       <button class="action-btn" data-act="settings" title="设置"><span class="icon">⚙️</span><span class="txt">设置</span></button>
+      <button class="action-btn" data-act="vocab" title="背单词"><span class="icon">📚</span><span class="txt">背词</span></button>
     </div>
   </div>
   <div class="hint">拖动 · 单击撸猫 · 双击喂食 · 右键菜单 · W招手/D跳舞/J跳跃/S害羞/P逗猫棒/C切换宠物</div>
@@ -166,7 +234,7 @@
 
 <script>
 (() => {
-  const PET_NAMES = { cheese:'起司', leopard:'豹貓', abyssinian:'阿比' };
+  const PET_NAMES = { cheese:'起司', leopard:'豹貓', abyssinian:'阿比', '537':'537' };
   const SPRITES = {
     cheese: {
       idle:'../sprites/cheese/idle.png', happy:'../sprites/cheese/happy.png', love:'../sprites/cheese/love.png',
@@ -188,6 +256,13 @@
       sleep:'../sprites/abyssinian/sleep.png', roll:'../sprites/abyssinian/roll.png', hang:'../sprites/abyssinian/hang.png',
       wave:'../sprites/abyssinian/wave.png', shy:'../sprites/abyssinian/shy.png', jump:'../sprites/abyssinian/jump.png',
       dance:'../sprites/abyssinian/dance.png'
+    },
+    '537': {
+      idle:'../sprites/537/idle.png', happy:'../sprites/537/happy.png', love:'../sprites/537/love.png',
+      angry:'../sprites/537/angry.png', surprise:'../sprites/537/surprise.png', eat:'../sprites/537/eat.png',
+      sleep:'../sprites/537/sleep.png', roll:'../sprites/537/roll.png', hang:'../sprites/537/hang.png',
+      wave:'../sprites/537/wave.png', shy:'../sprites/537/shy.png', jump:'../sprites/537/jump.png',
+      dance:'../sprites/537/dance.png'
     }
   };
   let currentPet = 'cheese';
@@ -265,7 +340,7 @@
     else if (e.key === 's' || e.key === 'S'){ stopWalk(); doShy(); }
     else if (e.key === 'p' || e.key === 'P'){ stopWalk(); doPlay(); }
     else if (e.key === 'm' || e.key === 'M'){ CFG.sound = !CFG.sound; saveCfg(); say(CFG.sound ? '喵~ 声音开啦' : '静音啦'); }
-    else if (e.key === 'c' || e.key === 'C'){ stopWalk(); const order = ['cheese','leopard','abyssinian']; switchPet(order[(order.indexOf(currentPet)+1)%order.length]); }
+    else if (e.key === 'c' || e.key === 'C'){ stopWalk(); const order = ['cheese','leopard','abyssinian','537']; switchPet(order[(order.indexOf(currentPet)+1)%order.length]); }
   });
 
   // 状态
@@ -755,12 +830,14 @@
     else if (act === 'pet-cheese') switchPet('cheese');
     else if (act === 'pet-leopard') switchPet('leopard');
     else if (act === 'pet-abyssinian') switchPet('abyssinian');
+    else if (act === 'pet-537') switchPet('537');
     else if (act === 'pet-next'){
-      const order = ['cheese','leopard','abyssinian'];
+      const order = ['cheese','leopard','abyssinian','537'];
       switchPet(order[(order.indexOf(currentPet)+1)%order.length]);
     }
     else if (act === 'goout') doTravel();
     else if (act === 'hide') doHide();
+    else if (act === 'vocab') showVocab();
   }
   try { API.onAct((act) => dispatchAct(act)); } catch(e){}
 
@@ -795,7 +872,7 @@
   let wbData = null;            // 最近一次积分总览
   let lastWbRemind = '';        // 去重：今日已提醒过的内容
   let wbPanelOpen = false;
-  try { API.getCfg().then((c) => { if (c){ Object.assign(CFG, c); if (CFG.pet && SPRITES[CFG.pet]) currentPet = CFG.pet; } }); } catch(e){}
+  try { API.getCfg().then((c) => { if (c){ Object.assign(CFG, c); if (CFG.pet && SPRITES[CFG.pet]) currentPet = CFG.pet; if (CFG.vocabSize) vocabSize = CFG.vocabSize; } }); } catch(e){}
   function saveCfg(){ try { API.saveCfg(CFG); } catch(e){} }
   const PCLOSE = '<button class="close-x" data-act="close">×</button>';
 
@@ -1107,6 +1184,340 @@
   }
   try { API.onWb(updateWb); API.onWbResult(handleWbResult); } catch(e){}
 
+  // ---- 背单词 ----
+  const VOCAB = { words: null, progress: null, session: null };
+  const DEFAULT_VOCAB = {
+    level: 1, unlocked: 1, mastered: {}, errorBank: [],
+    totalAnswered: 0, totalCorrect: 0, bestStreak: 0,
+    dailyGoal: 20, dailyDone: 0, dailyDate: '', streak: 0, sinceCorrect: 0,
+  };
+  const LEVEL_NAMES = ['CET4 入门','CET4 基础','CET4 进阶','CET4 精通','CET6 入门','CET6 基础','CET6 进阶','CET6 精通'];
+  async function loadWords(){ try { VOCAB.words = await API.getWords(); } catch(e){ console.log('loadWords err', e); } }
+  async function loadVocabProgress(){
+    try {
+      const p = await API.getVocab();
+      VOCAB.progress = Object.assign({}, DEFAULT_VOCAB, p || {});
+      VOCAB.progress.mastered = Object.assign({}, VOCAB.progress.mastered || {});
+      VOCAB.progress.errorBank = (VOCAB.progress.errorBank || []).slice();
+      const today = new Date().toDateString();
+      if (VOCAB.progress.dailyDate !== today){ VOCAB.progress.dailyDate = today; VOCAB.progress.dailyDone = 0; }
+    } catch(e){ VOCAB.progress = Object.assign({}, DEFAULT_VOCAB, { mastered:{}, errorBank:[] }); }
+  }
+  function saveVocabProgress(){ try { API.saveVocab(VOCAB.progress); } catch(e){} }
+  // 级别词池：cet4 均分4份(L1-L4)，cet6 均分4份(L5-L8)
+  function getLevelPool(n){
+    if (!VOCAB.words) return [];
+    const isCet4 = n <= 4;
+    const arr = isCet4 ? VOCAB.words.cet4 : VOCAB.words.cet6;
+    const q = Math.ceil(arr.length / 4);
+    const idx = isCet4 ? (n - 1) : (n - 5);
+    return arr.slice(idx * q, (idx + 1) * q);
+  }
+  function levelPoolSize(n){ return getLevelPool(n).length; }
+  function levelProgress(n){
+    const pool = getLevelPool(n);
+    if (!pool.length) return 0;
+    const m = VOCAB.progress.mastered; let c = 0;
+    for (const w of pool){ if ((m[w.w] || 0) >= 3) c++; }
+    return c / pool.length;
+  }
+  // 取本轮 10 词：错词本前3 + mastery 最低的词
+  function buildSession(lvl){
+    const pool = getLevelPool(lvl);
+    if (!pool.length) return [];
+    const m = VOCAB.progress.mastered;
+    const errSet = new Set((VOCAB.progress.errorBank||[]).map(e => e.w));
+    const errInPool = pool.filter(w => errSet.has(w.w));
+    const sorted = pool.slice().sort((a,b) => ((m[a.w]||0) - (m[b.w]||0)) || (Math.random() - 0.5));
+    const out = []; const used = new Set();
+    for (const w of errInPool){ if (out.length < 3){ out.push(w); used.add(w.w); } }
+    // review: mastery 1-2 的词优先混入，帮助累加到 3
+    const review = sorted.filter(w => { const v = m[w.w]||0; return v > 0 && v < 3 && !used.has(w.w); }).slice(0, 3);
+    for (const w of review){ out.push(w); used.add(w.w); }
+    for (const w of sorted){ if (out.length >= 10) break; if (!used.has(w.w)){ out.push(w); used.add(w.w); } }
+    for (let i = out.length-1; i>0; i--){ const j = Math.floor(Math.random()*(i+1)); [out[i],out[j]]=[out[j],out[i]]; }
+    return out;
+  }
+  // 生成4选1：w2c 单词→选释义；c2w 释义→选单词
+  function makeOptions(word, pool, mode){
+    const correctLabel = mode === 'w2c' ? word.m : word.w;
+    const seen = new Set([correctLabel]); const distractors = []; let guard = 0;
+    while (distractors.length < 3 && guard < 300){
+      guard++; const cand = pool[Math.floor(Math.random()*pool.length)];
+      if (!cand) continue; const lbl = mode === 'w2c' ? cand.m : cand.w;
+      if (lbl && !seen.has(lbl)){ seen.add(lbl); distractors.push(cand); }
+    }
+    const all = [{w:word,label:correctLabel,correct:true}].concat(distractors.map(d=>({w:d,label:mode==='w2c'?d.m:d.w,correct:false})));
+    for (let i = all.length-1; i>0; i--){ const j = Math.floor(Math.random()*(i+1)); [all[i],all[j]]=[all[j],all[i]]; }
+    return all;
+  }
+  function startVocabSession(lvl){
+    const ws = buildSession(lvl);
+    VOCAB.session = { level: lvl, words: ws, idx: 0, correct: 0, streak: VOCAB.progress.streak || 0, q: null };
+    return VOCAB.session;
+  }
+  function curVocabQ(){
+    const s = VOCAB.session; if (!s || s.idx >= s.words.length) return null;
+    if (!s.q || s.q.idx !== s.idx){
+      const w = s.words[s.idx]; const mode = s.idx % 2 === 0 ? 'w2c' : 'c2w';
+      s.q = { idx: s.idx, word: w, mode, opts: makeOptions(w, getLevelPool(s.level), mode), answered: false, selected: -1, pendingTip: null, lastCorrect: false };
+    }
+    return s.q;
+  }
+  function showVocab(){
+    if (!VOCAB.words || !VOCAB.progress){
+      showPanel(PCLOSE + '<h3>📚 背单词</h3><div class="empty">词库加载中，稍后再点~</div>');
+      Promise.all([loadWords(), loadVocabProgress()]).then(()=>{ if (panel.classList.contains('show')) showVocab(); });
+      return;
+    }
+    if (!VOCAB.progress) VOCAB.progress = Object.assign({}, DEFAULT_VOCAB, { mastered:{}, errorBank:[] }); // 仅在极端 fallback 时
+    // 每日刷新检查（确保跨天时重置）
+    {
+      const today = new Date().toDateString();
+      if (VOCAB.progress.dailyDate !== today){ VOCAB.progress.dailyDate = today; VOCAB.progress.dailyDone = 0; saveVocabProgress(); }
+    }
+    if (!VOCAB.session || VOCAB.session.idx >= VOCAB.session.words.length) startVocabSession(VOCAB.progress.level);
+    renderVocabQuestion();
+  }
+  function renderVocabQuestion(){
+    const s = VOCAB.session; const q = curVocabQ();
+    if (!q){ showVocabSummary(); return; }
+    const p = VOCAB.progress; const lvl = s.level;
+    const lp = levelProgress(lvl); const mastered = Math.round(lp * levelPoolSize(lvl)); const total = levelPoolSize(lvl);
+    const rate = p.totalAnswered ? Math.round(p.totalCorrect * 100 / p.totalAnswered) : 0;
+    const frontLabel = q.mode === 'w2c' ? q.word.w : q.word.m;
+    const frontSub = q.mode === 'w2c' ? ((q.word.ph ? '/' + q.word.ph + '/' : '') + (q.word.pos ? '  ' + q.word.pos : '')) : '（选对应的单词）';
+    let optsHtml = '';
+    q.opts.forEach((o, i) => {
+      let cls = 'vocab-opt';
+      if (q.answered){ if (o.correct) cls += ' correct'; else if (i === q.selected) cls += ' wrong'; }
+      optsHtml += '<button class="' + cls + '" data-act="vocab-answer" data-idx="' + i + '"' + (q.answered?' disabled':'') + '>' + escapeHtml(o.label) + '</button>';
+    });
+    const flipped = q.answered ? ' flipped' : '';
+    const back = '<div class="w">' + escapeHtml(q.word.w) + '</div>' +
+      (q.word.ph ? '<div class="ph">/' + escapeHtml(q.word.ph) + '/</div>' : '') +
+      (q.word.pos ? '<div class="pos">' + escapeHtml(q.word.pos) + '</div>' : '') +
+      '<div class="m">' + escapeHtml(q.word.m) + '</div>' +
+      (q.word.ex ? '<div class="ex">' + escapeHtml(q.word.ex) + '</div><div class="excn">' + escapeHtml(q.word.ex_cn||'') + '</div>' : '');
+    const frontPronBtn = '<button class="pron-btn" data-act="vocab-pron" style="margin-left:6px">🔊</button>';
+    let explainHtml = '';
+    if (q.answered){
+      const icon = q.lastCorrect ? '✅' : '❌';
+      const selectedOpt = q.selected >= 0 ? q.opts[q.selected] : null;
+      explainHtml = '<div class="vocab-explain">' +
+        '<div class="explain-head"><span>' + icon + '</span>' +
+        '<span>正确答案：<b>' + escapeHtml(q.word.w) + '</b>' +
+        (q.word.ph ? ' /' + escapeHtml(q.word.ph) + '/' : '') +
+        (q.word.pos ? ' ' + escapeHtml(q.word.pos) : '') + '</span>' +
+        '<button class="pron-btn" data-act="vocab-pron">🔊</button>' +
+        '<button class="pron-btn slow" data-act="vocab-pron-slow">🐢</button></div>' +
+        '<div class="explain-meaning">' + escapeHtml(q.word.m) + '</div>' +
+        (q.word.ex ? '<div class="explain-ex">' + escapeHtml(q.word.ex) + '</div><div class="explain-excn">' + escapeHtml(q.word.ex_cn||'') + '</div>' : '') +
+        (!q.lastCorrect && selectedOpt ? '<div class="explain-wrong">你选了：' + escapeHtml(selectedOpt.label) + '</div>' : '') +
+        '</div>';
+    }
+    showPanel(PCLOSE + '<h3>📚 背单词</h3>' +
+      '<div class="vocab-head"><span class="lv">L' + lvl + ' · ' + (LEVEL_NAMES[lvl-1]||'') + '</span><span class="sub">' + mastered + '/' + total + ' 已掌握</span></div>' +
+      '<div class="vocab-bar"><i style="width:' + (lp*100).toFixed(0) + '%"></i></div>' +
+      '<div class="vocab-stat"><span>🔥 连击 <b>' + s.streak + '</b></span><span>📊 正确率 <b>' + rate + '%</b></span><span>🎯 今日 <b>' + p.dailyDone + '/' + p.dailyGoal + '</b></span></div>' +
+      '<div class="vocab-card" data-act="vocab-flip" style="--vocab-size:' + vocabSize + '"><div class="vocab-card-inner' + flipped + '">' +
+        '<div class="vocab-face vocab-front"><div class="w">' + escapeHtml(frontLabel) + frontPronBtn + '</div>' + (frontSub?'<div class="ph">' + escapeHtml(frontSub) + '</div>':'') + '</div>' +
+        '<div class="vocab-face vocab-back">' + back + '</div>' +
+      '<div class="vocab-resize-handle" data-act="vocab-resize"></div></div></div>' +
+      '<div class="vocab-opts">' + optsHtml + '</div>' +
+      explainHtml +
+      '<div class="vocab-foot"><span>第 ' + (q.idx+1) + '/' + s.words.length + ' 题</span><span>' +
+        '<button class="ghost" data-act="vocab-settings">难度</button> <button class="ghost" data-act="vocab-errors">错词本</button> ' +
+        (q.answered ? '<button data-act="vocab-next">下一题 →</button>' : '') + '</span></div>');
+  }
+  function answerVocab(i){
+    const s = VOCAB.session; const q = curVocabQ();
+    if (!q || q.answered) return;
+    q.answered = true; q.selected = i;
+    const correct = q.opts[i].correct; q.lastCorrect = correct;
+    const p = VOCAB.progress; const w = q.word.w;
+    if (correct){
+      p.mastered[w] = Math.min(5, (p.mastered[w]||0) + 1);
+      p.sinceCorrect = (p.sinceCorrect||0) + 1;
+      s.streak = (s.streak||0) + 1; p.streak = s.streak;
+      p.bestStreak = Math.max(p.bestStreak||0, s.streak);
+      p.totalCorrect++; s.correct++;
+      // 错词本中连对2次则移出
+      const eb = p.errorBank; const ei = eb.findIndex(e => e.w === w);
+      if (ei >= 0){ eb[ei].rightCount = (eb[ei].rightCount||0)+1; if (eb[ei].rightCount >= 2) eb.splice(ei,1); }
+      if (p.sinceCorrect === 10){ q.pendingTip = 'slang'; p.sinceCorrect = 0; }
+      else if (p.sinceCorrect === 5){ q.pendingTip = 'grammar'; }
+    } else {
+      p.mastered[w] = 0; p.sinceCorrect = 0; s.streak = 0; p.streak = 0;
+      const eb = p.errorBank; const e = eb.find(x => x.w === w);
+      if (e){ e.count = (e.count||0)+1; e.lastWrong = new Date().toLocaleDateString(); }
+      else eb.push({ w, count: 1, lastWrong: new Date().toLocaleDateString() });
+    }
+    p.totalAnswered++; p.dailyDone = (p.dailyDone||0) + 1;
+    if (levelProgress(p.level) >= 0.8 && p.unlocked < 8){ p.unlocked = Math.min(8, p.level + 1); }
+    saveVocabProgress();
+    renderVocabQuestion();
+  }
+  function nextVocab(){
+    const s = VOCAB.session; if (!s) return;
+    const q = s.q;
+    if (q && q.pendingTip){ const tip = q.pendingTip; q.pendingTip = null; showVocabTip(tip); return; }
+    s.idx++; s.q = null;
+    if (s.idx >= s.words.length) showVocabSummary(); else renderVocabQuestion();
+  }
+  function showVocabTip(kind){
+    const arr = VOCAB.words && (kind === 'slang' ? VOCAB.words.slang : VOCAB.words.grammar);
+    if (!arr || !arr.length){ nextVocab(); return; }
+    const item = arr[Math.floor(Math.random()*arr.length)];
+    if (kind === 'slang'){
+      showPanel(PCLOSE + '<h3>💬 口语小课堂</h3>' +
+        '<div class="vocab-tipbox"><div class="tt">' + escapeHtml(item.en) + '</div>' +
+        '<div class="dd">' + escapeHtml(item.cn) + '</div>' +
+        (item.note ? '<div class="cc">💡 ' + escapeHtml(item.note) + '</div>' : '') + '</div>' +
+        '<div class="row"><button data-act="vocab-continue">继续答题 →</button></div>');
+      say('来个口语表达~');
+    } else {
+      showPanel(PCLOSE + '<h3>📝 语法小课堂</h3>' +
+        '<div class="vocab-tipbox"><div class="tt">' + escapeHtml(item.t) + '</div>' +
+        '<div class="dd">' + escapeHtml(item.d) + '</div>' +
+        (item.ex ? '<div class="ee">例：' + escapeHtml(item.ex) + '</div>' : '') +
+        (item.ex_cn ? '<div class="cc">' + escapeHtml(item.ex_cn) + '</div>' : '') + '</div>' +
+        '<div class="row"><button data-act="vocab-continue">继续答题 →</button></div>');
+      say('来个语法点~');
+    }
+  }
+  function showVocabSummary(){
+    const s = VOCAB.session; if (!s){ showVocab(); return; }
+    const total = s.words.length; const correct = s.correct;
+    const rate = total ? Math.round(correct*100/total) : 0;
+    const p = VOCAB.progress; const lp = levelProgress(s.level);
+    const mastered = Math.round(lp * levelPoolSize(s.level));
+    showPanel(PCLOSE + '<h3>🎉 本轮小结</h3>' +
+      '<div class="vocab-stat"><span>答对 <b>' + correct + '/' + total + '</b></span><span>正确率 <b>' + rate + '%</b></span><span>🔥 连击 <b>' + s.streak + '</b></span></div>' +
+      '<div class="tip">L' + s.level + ' · ' + (LEVEL_NAMES[s.level-1]||'') + '：' + mastered + '/' + levelPoolSize(s.level) + ' 已掌握（' + (lp*100).toFixed(0) + '%）</div>' +
+      '<div class="vocab-bar"><i style="width:' + (lp*100).toFixed(0) + '%"></i></div>' +
+      (p.dailyDone >= p.dailyGoal ? '<div class="tip">🎯 今日目标已完成！棒棒~</div>' : '') +
+      '<div class="row"><button data-act="vocab">再来一轮</button><button class="ghost" data-act="vocab-settings">难度设置</button><button class="ghost" data-act="close">关闭</button></div>');
+    say('本轮答对 ' + correct + ' 个，继续加油~');
+    burst(correct >= total*0.8 ? 8 : 4, correct >= total*0.8 ? '⭐' : '💪');
+    VOCAB.session = null;
+  }
+  function showVocabSettings(){
+    if (!VOCAB.words || !VOCAB.progress){ showVocab(); return; }
+    const p = VOCAB.progress; let rows = '';
+    for (let n=1; n<=8; n++){
+      const lp = levelProgress(n); const done = lp >= 0.8; const cur = (n === p.level); const locked = n > p.unlocked;
+      const icon = locked ? '🔒' : (done ? '✅' : (cur ? '🔵' : '⚪'));
+      const name = 'L' + n + ' · ' + (LEVEL_NAMES[n-1]||'') + '（' + levelPoolSize(n) + '词）';
+      const pct = (lp*100).toFixed(0) + '%';
+      rows += '<div class="vocab-lvrow' + (cur?' cur':'') + '" data-act="' + (locked?'':(cur?'':'vocab-level')) + '" data-lvl="' + n + '" style="cursor:'+(locked||cur?'default':'pointer')+'">' +
+        '<span>' + icon + '</span><span class="name">' + name + '</span>' +
+        (locked ? '<span class="pct">未解锁</span>' : '<span class="pbar"><i style="width:'+(lp*100).toFixed(0)+'%"></i></span><span class="pct">'+pct+'</span>') + '</div>';
+    }
+    const rate = p.totalAnswered ? Math.round(p.totalCorrect*100/p.totalAnswered) : 0;
+    showPanel(PCLOSE + '<h3>📚 难度设置</h3>' + rows +
+      '<div class="vocab-stat" style="margin-top:8px"><span>📊 共答 <b>' + p.totalAnswered + '</b></span><span>✅ 正确 <b>' + p.totalCorrect + '</b>（' + rate + '%）</span><span>🔥 最佳连击 <b>' + (p.bestStreak||0) + '</b></span></div>' +
+      '<div class="row"><button class="ghost" data-act="vocab-reset">重置全部进度</button><button data-act="vocab">开始答题</button><button class="ghost" data-act="close">关闭</button></div>');
+    say('选个难度~');
+  }
+  function switchVocabLevel(n){
+    const p = VOCAB.progress;
+    if (n > p.unlocked){ say('还没解锁这级哦，先完成当前级~'); return; }
+    if (n === p.level){ say('已经在这一级啦~'); return; }
+    p.level = n; VOCAB.session = null; saveVocabProgress(); showVocab();
+  }
+  function showVocabErrorBank(){
+    const eb = (VOCAB.progress && VOCAB.progress.errorBank) || [];
+    const lookup = {};
+    if (VOCAB.words){ for (const w of VOCAB.words.cet4) lookup[w.w] = w; for (const w of VOCAB.words.cet6) lookup[w.w] = w; }
+    if (!eb.length){
+      showPanel(PCLOSE + '<h3>📕 错词本</h3><div class="empty">还没有错词，继续保持~</div>' +
+        '<div class="row"><button class="ghost" data-act="vocab">返回</button><button class="ghost" data-act="close">关闭</button></div>');
+      return;
+    }
+    let html = '';
+    for (const e of eb){
+      const w = lookup[e.w] || { w: e.w, ph:'', pos:'', m:'' };
+      html += '<div class="vocab-err"><span class="w">' + escapeHtml(e.w) + '</span>' +
+        (w.ph?'<span class="ph">/'+escapeHtml(w.ph)+'/</span>':'') +
+        '<span class="m">' + escapeHtml(w.m||'') + '</span>' +
+        '<div class="meta">错 ' + (e.count||0) + ' 次 · 最近：' + escapeHtml(e.lastWrong||'') + '</div></div>';
+    }
+    showPanel(PCLOSE + '<h3>📕 错词本（' + eb.length + ' 个）</h3>' + html +
+      '<div class="row"><button data-act="vocab-review">开始复习错词</button><button class="ghost" data-act="vocab">返回答题</button><button class="ghost" data-act="close">关闭</button></div>');
+  }
+  function reviewVocabErrors(){
+    const eb = (VOCAB.progress && VOCAB.progress.errorBank) || [];
+    if (!VOCAB.words || !eb.length){ showVocabErrorBank(); return; }
+    const lookup = {};
+    for (const w of VOCAB.words.cet4) lookup[w.w] = w;
+    for (const w of VOCAB.words.cet6) lookup[w.w] = w;
+    const ws = eb.slice(0, 10).map(e => lookup[e.w]).filter(Boolean);
+    if (!ws.length){ showVocabErrorBank(); return; }
+    VOCAB.session = { level: VOCAB.progress.level, words: ws, idx: 0, correct: 0, streak: VOCAB.progress.streak||0, q: null, isReview: true };
+    renderVocabQuestion();
+  }
+  function resetVocab(){
+    showPanel(PCLOSE + '<h3>📚 重置进度</h3>' +
+      '<div class="tip">将清空所有掌握度、错词本和统计，回到 L1。词库不受影响。</div>' +
+      '<div class="row"><button data-act="vocab-reset-confirm">确认重置</button><button class="ghost" data-act="vocab-settings">取消</button></div>');
+  }
+  function doResetVocab(){
+    VOCAB.progress = Object.assign({}, DEFAULT_VOCAB, { mastered:{}, errorBank:[] });
+    VOCAB.session = null; saveVocabProgress();
+    showPanel(PCLOSE + '<h3>📚 已重置</h3><div class="tip">进度已清零，从 L1 重新开始~</div>' +
+      '<div class="row"><button data-act="vocab">开始答题</button><button class="ghost" data-act="close">关闭</button></div>');
+    say('重新出发，加油~'); burst(6, '🌟');
+  }
+  function flipVocabCard(){
+    const q = VOCAB.session && VOCAB.session.q;
+    if (q && q.answered){ const c = panel.querySelector('.vocab-card'); if (c) c.classList.toggle('flipped'); }
+  }
+  function speakWord(word, slow){
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(word);
+      u.lang = 'en-US';
+      u.rate = slow ? 0.5 : 0.85;
+      u.pitch = 1;
+      const voices = window.speechSynthesis.getVoices();
+      const en = voices.find(v => v.lang.startsWith('en'));
+      if (en) u.voice = en;
+      window.speechSynthesis.speak(u);
+    } catch(e){}
+  }
+  let vocabSize = 1;
+  function applyVocabSize(){
+    vocabSize = Math.round(vocabSize * 10) / 10;
+    vocabSize = Math.min(2.0, Math.max(0.7, vocabSize));
+    const c = panel.querySelector('.vocab-card');
+    if (c) c.style.setProperty('--vocab-size', vocabSize);
+    CFG.vocabSize = vocabSize; saveCfg();
+  }
+  let _resizeDrag = null;
+  function startVocabResize(e){
+    e.preventDefault(); e.stopPropagation();
+    const card = panel.querySelector('.vocab-card');
+    if (!card) return;
+    card.classList.add('resizing');
+    _resizeDrag = { startY: e.clientY, startSize: vocabSize };
+    document.body.style.cursor = 'nwse-resize';
+  }
+  document.addEventListener('mousemove', (e) => {
+    if (!_resizeDrag) return;
+    const dy = _resizeDrag.startY - e.clientY;
+    vocabSize = _resizeDrag.startSize + dy * 0.005;
+    applyVocabSize();
+  });
+  document.addEventListener('mouseup', () => {
+    if (!_resizeDrag) return;
+    _resizeDrag = null;
+    document.body.style.cursor = '';
+    const card = panel.querySelector('.vocab-card');
+    if (card) card.classList.remove('resizing');
+  });
+
   // ---- 面板按钮统一分发 ----
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
@@ -1135,11 +1546,33 @@
     else if (a === 'wb-checkin') doWbCheckin();
     else if (a === 'wb-claim-gift') doWbClaimGift();
     else if (a === 'wb-claim-comp') doWbClaimComp();
+    else if (a === 'vocab') showVocab();
+    else if (a === 'vocab-answer'){ answerVocab(parseInt(b.getAttribute('data-idx'),10)); }
+    else if (a === 'vocab-flip') flipVocabCard();
+    else if (a === 'vocab-next') nextVocab();
+    else if (a === 'vocab-continue') nextVocab();
+    else if (a === 'vocab-settings') showVocabSettings();
+    else if (a === 'vocab-errors') showVocabErrorBank();
+    else if (a === 'vocab-level') switchVocabLevel(parseInt(b.getAttribute('data-lvl'),10));
+    else if (a === 'vocab-reset') resetVocab();
+    else if (a === 'vocab-reset-confirm') doResetVocab();
+    else if (a === 'vocab-review') reviewVocabErrors();
+    else if (a === 'vocab-pron'){ const q = VOCAB.session && VOCAB.session.q; if (q && q.word) speakWord(q.word.w, false); }
+    else if (a === 'vocab-pron-slow'){ const q = VOCAB.session && VOCAB.session.q; if (q && q.word) speakWord(q.word.w, true); }
+  });
+  panel.addEventListener('mousedown', (e) => {
+    const handle = e.target.closest('[data-act="vocab-resize"]');
+    if (handle){ startVocabResize(e); }
   });
 
   applySize(); // 让窗口与猫的初始尺寸对齐
   setMood('idle');
   setTimeout(() => doWave(true), 600);
+  loadWords(); loadVocabProgress();
+  if ('speechSynthesis' in window){
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    window.speechSynthesis.getVoices();
+  }
 })();
 </script>
 </body>

@@ -96,6 +96,7 @@ function createTray() {
         { label: '🧀 起司', click: () => win && win.webContents.send('pet-act', 'pet-cheese') },
         { label: '🐆 豹猫', click: () => win && win.webContents.send('pet-act', 'pet-leopard') },
         { label: '🐈 阿比', click: () => win && win.webContents.send('pet-act', 'pet-abyssinian') },
+        { label: '🐰 537', click: () => win && win.webContents.send('pet-act', 'pet-537') },
       ]},
       { type: 'separator' },
       { label: '退出起司', click: () => app.quit() },
@@ -131,6 +132,7 @@ function togglePetWindow() {
         { label: '🧀 起司', click: () => win && win.webContents.send('pet-act', 'pet-cheese') },
         { label: '🐆 豹猫', click: () => win && win.webContents.send('pet-act', 'pet-leopard') },
         { label: '🐈 阿比', click: () => win && win.webContents.send('pet-act', 'pet-abyssinian') },
+        { label: '🐰 537', click: () => win && win.webContents.send('pet-act', 'pet-537') },
       ]},
       { type: 'separator' },
       { label: '退出起司', click: () => app.quit() },
@@ -162,6 +164,26 @@ function factsFile(){ return path.join(__dirname, '..', 'facts.json'); }
 ipcMain.handle('pet-getfacts', () => {
   try { return JSON.parse(fs.readFileSync(factsFile(), 'utf8')); }
   catch(err){ console.log('[cheese] getfacts err: ' + err.message); return []; }
+});
+
+// 背单词词汇库：主进程内存缓存，避免重复读 ~1.6MB JSON
+let _wordsCache = null;
+function wordsFile(){ return path.join(__dirname, '..', 'words.json'); }
+ipcMain.handle('pet-getwords', () => {
+  if (_wordsCache) return _wordsCache;
+  try { _wordsCache = JSON.parse(fs.readFileSync(wordsFile(), 'utf8')); return _wordsCache; }
+  catch(err){ console.log('[cheese] getwords err: ' + err.message); return null; }
+});
+
+// 背单词进度：独立 JSON 文件（区别于 cheese-cfg.json）
+function vocabFile(){ return path.join(app.getPath('userData'), 'cheese-vocab.json'); }
+ipcMain.handle('pet-getvocab', () => {
+  try { return JSON.parse(fs.readFileSync(vocabFile(), 'utf8')); }
+  catch(e){ return null; }
+});
+ipcMain.handle('pet-savevocab', async (e, data) => {
+  try { fs.writeFileSync(vocabFile(), JSON.stringify(data || {})); return true; }
+  catch(err){ console.log('[cheese] savevocab err: ' + err.message); return false; }
 });
 
 // 让窗口整体移动（散步 / 拖拽用）
@@ -254,6 +276,7 @@ ipcMain.on('pet-menu', () => {
     { label: '🧠 冷知识', click: () => win.webContents.send('pet-act', 'trivia') },
     { label: '🧘 呼吸放松', click: () => win.webContents.send('pet-act', 'breathe') },
     { label: '📧 查 Outlook 邮件', click: () => win.webContents.send('pet-act', 'checkmail') },
+    { label: '📚 背单词', click: () => win.webContents.send('pet-act', 'vocab') },
     { label: '💰 暴富喵管家', submenu: [
       { label: '📊 积分总览', click: () => win.webContents.send('pet-act', 'wb-panel') },
       { label: '🔄 立即刷新', click: () => win.webContents.send('pet-act', 'wb-refresh') },
@@ -274,6 +297,7 @@ ipcMain.on('pet-menu', () => {
       { label: '🧀 起司', click: () => win.webContents.send('pet-act', 'pet-cheese') },
       { label: '🐆 豹猫', click: () => win.webContents.send('pet-act', 'pet-leopard') },
       { label: '🐈 阿比', click: () => win.webContents.send('pet-act', 'pet-abyssinian') },
+      { label: '🐰 537', click: () => win.webContents.send('pet-act', 'pet-537') },
       { label: '⏭ 下一隻', click: () => win.webContents.send('pet-act', 'pet-next') },
     ]},
     { type: 'separator' },
