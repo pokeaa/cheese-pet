@@ -17,6 +17,12 @@ generated-images/
 # Trae IDE 內部數據（非項目源碼）
 .trae/
 
+# opencode CLI 運行時數據（opencode.db 等，非源碼）
+.opencode/
+
+# ImageGen 生成 537 角色精灵时的中间参考图（非运行时资源，可重生成）
+537_*.jpg
+
 # 系統/依賴
 node_modules/
 *.log
