@@ -18,6 +18,7 @@ const PETS = {
   cheese: ['idle', 'happy', 'sleep', 'surprise', 'eat', 'roll', 'angry', 'love', 'hang', 'wave', 'shy', 'jump', 'dance'],
   leopard: ['idle', 'happy', 'sleep', 'surprise', 'eat', 'roll', 'angry', 'love', 'hang', 'wave', 'shy', 'jump', 'dance'],
   abyssinian: ['idle', 'happy', 'sleep', 'surprise', 'eat', 'roll', 'angry', 'love', 'hang', 'wave', 'shy', 'jump', 'dance'],
+  sailor537: ['idle', 'happy', 'love', 'angry', 'surprise', 'eat', 'sleep', 'roll', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel'],
 };
 
 // 每通道容差：纯洋红底用 18 足够紧，能保住猫身细节；同时包容轻微压缩/反锯齿
@@ -119,8 +120,10 @@ function processOne(pet, name) {
     }
   }
 
-  // 裁掉底部 CROP_BOTTOM
-  const newH = Math.floor(height * (1 - CROP_BOTTOM));
+// 裁掉底部 CROP_BOTTOM（依寵物調整：sailor537 腳在底部，少裁）
+const CROP_BOTTOM_MAP = { cheese: 0.10, leopard: 0.10, abyssinian: 0.10, sailor537: 0.02 };
+const cropBottom = CROP_BOTTOM_MAP[pet] ?? 0.10;
+const newH = Math.floor(height * (1 - cropBottom));
   const out = new PNG({ width, height: newH });
   for (let y = 0; y < newH; y++) {
     data.copy(out.data, y * width * 4, y * width * 4, (y + 1) * width * 4);

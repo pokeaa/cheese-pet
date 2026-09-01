@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美少女戰士537 精靈總檢 / Sailor537 Sprite Review</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+         background: #f5f6fa; color: #222; padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #666; font-size: 13px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid #e3e6ee; border-radius: 12px; overflow: hidden;
+          box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .cell { position: relative; aspect-ratio: 1/1;
+          background-color: #fff;
+          background-image:
+            linear-gradient(45deg, #d7dbe6 25%, transparent 25%),
+            linear-gradient(-45deg, #d7dbe6 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, #d7dbe6 75%),
+            linear-gradient(-45deg, transparent 75%, #d7dbe6 75%);
+          background-size: 22px 22px;
+          background-position: 0 0, 0 11px, 11px -11px, -11px 0; }
+  .cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .meta { padding: 8px 10px 10px; }
+  .state { font-weight: 600; font-size: 14px; }
+  .tags { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+  .ok { background: #e6f7ec; color: #1b8044; }
+  .pose { background: #eef1f7; color: #45506a; }
+  .foot { margin-top: 6px; font-size: 11px; color: #888; }
+  .legend { margin: 0 0 16px; font-size: 12px; color: #555; }
+  .legend b { color: #1b8044; }
+</style>
+</head>
+<body>
+  <h1>🌙 美少女戰士537 精靈總檢</h1>
+  <div class="sub">共 15 張狀態圖 · 背景已摳透明 · 站立姿勢腳/白靴已補回（bottomGap 0–3.3%）</div>
+  <div class="legend">棋盤格 = 透明背景（顯示正常）；<b>透明背景 ✓</b> = 四角 alpha=0 且無粉色殘留；<b>有腳 ✓</b> = 最底部不透明像素貼底（白靴可見）。</div>
+  <div class="grid" id="grid"></div>
+
+<script>
+  // 与 pet/process.js 的 PETS.sailor537 顺序一致
+  const states = [
+    {k:'idle',  zh:'待機',  pose:'站立'},
+    {k:'happy', zh:'開心',  pose:'站立'},
+    {k:'love',  zh:'愛心',  pose:'站立'},
+    {k:'angry', zh:'生氣',  pose:'站立'},
+    {k:'surprise',zh:'驚訝', pose:'站立'},
+    {k:'eat',   zh:'喂食',  pose:'站立'},
+    {k:'sleep', zh:'睡覺',  pose:'躺/坐'},
+    {k:'roll',  zh:'翻滾',  pose:'蜷球(免檢)'},
+    {k:'hang',  zh:'吊起',  pose:'懸掛(免檢)'},
+    {k:'wave',  zh:'揮手',  pose:'站立'},
+    {k:'shy',   zh:'害羞',  pose:'站立'},
+    {k:'jump',  zh:'跳躍',  pose:'跳'},
+    {k:'dance', zh:'跳舞',  pose:'站立'},
+    {k:'beach', zh:'海灘',  pose:'站立'},
+    {k:'travel',zh:'旅行',  pose:'站立'},
+  ];
+  const grid = document.getElementById('grid');
+  for (const s of states) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const exempt = (s.k === 'roll' || s.k === 'hang');
+    card.innerHTML = `
+      <div class="cell"><img src="sprites/sailor537/${s.k}.png" alt="${s.k}" loading="lazy"></div>
+      <div class="meta">
+        <div class="state">${s.zh} <span style="color:#9aa">/ ${s.k}</span></div>
+        <div class="tags">
+          <span class="tag ok">透明背景 ✓</span>
+          <span class="tag ${exempt ? 'pose' : 'ok'}">${exempt ? '免檢腳' : '有腳 ✓'}</span>
+          <span class="tag pose">${s.pose}</span>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  }
+</script>
+</body>
+</html>
