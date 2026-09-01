@@ -47,6 +47,12 @@ function recolorOne(file) {
   console.log('recolored', path.basename(file));
 }
 
-for (const s of ['sleep', 'roll']) {
-  recolorOne(path.join(__dirname, 'generated-images', `sailor537_${s}.png`));
+const PETS = ['sailor537', '537', 'travel537', 'cheese', 'leopard', 'abyssinian'];
+const args = process.argv.slice(2);
+const pet = (args[0] && PETS.includes(args[0])) ? args.shift() : 'sailor537';
+const states = args.length ? args : ['sleep', 'roll'];
+for (const s of states) {
+  const f = path.join(__dirname, 'generated-images', `${pet}_${s}.png`);
+  if (!fs.existsSync(f)) { console.log('skip (missing)', pet + '/' + s); continue; }
+  recolorOne(f);
 }
