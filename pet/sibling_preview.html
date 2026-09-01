@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>兄弟皮膚預覽：537 基礎版 + 旅行537</title>
+<style>
+  body{background:#222;color:#eee;font-family:-apple-system,"Microsoft YaHei",sans-serif;margin:0;padding:24px;}
+  h1{font-size:20px;margin:0 0 6px;}
+  h2{font-size:16px;color:#7fd1ff;margin:22px 0 10px;border-left:4px solid #7fd1ff;padding-left:8px;}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:1100px;}
+  .cell{background:
+      conic-gradient(#3a3a3a 25%,#2e2e2e 0 50%,#3a3a3a 0 75%,#2e2e2e 0) 0/24px 24px;
+    border:1px solid #555;border-radius:10px;padding:6px;text-align:center;}
+  .cell img{width:100%;height:150px;object-fit:contain;}
+  .cell .label{margin-top:4px;font-size:12px;color:#ffd34d;}
+  .note{margin-top:16px;font-size:12px;color:#9a9a9a;}
+</style>
+</head>
+<body>
+<h1>🐰 兄弟皮膚預覽</h1>
+<div class="note">灰白棋盤格＝透明背景。這兩套（537 基礎版 / 旅行537）已通過像素檢查：四角透明、無洋紅殘留。</div>
+
+<h2>537 基礎版（烏薩奇兔）</h2>
+<div class="grid" id="g537"></div>
+
+<h2>旅行537（🧳）</h2>
+<div class="grid" id="gtravel"></div>
+
+<script>
+const S537=[['idle','待機'],['happy','開心'],['love','愛心'],['angry','生氣'],['surprise','驚訝'],
+['eat','吃東西'],['sleep','睡覺'],['roll','摔倒'],['hang','吊掛'],['wave','揮手'],
+['shy','害羞'],['jump','跳'],['dance','跳舞'],['beach','度假'],['travel','旅行']];
+const ST537=[['idle','待機'],['happy','開心'],['love','愛心'],['angry','生氣'],['surprise','驚訝'],
+['eat','吃東西'],['sleep','睡覺'],['roll','摔倒'],['hang','吊掛'],['wave','揮手'],
+['shy','害羞'],['jump','跳'],['dance','跳舞'],['beach','度假'],['travel','旅行'],['walk','走路']];
+function fill(id,pet,arr){const g=document.getElementById(id);
+  for(const[s,l]of arr){const c=document.createElement('div');c.className='cell';
+    c.innerHTML=`<img src="sprites/${pet}/${s}.png?v=20260901a"><div class="label">${l} (${s})</div>`;g.appendChild(c);}}
+fill('g537','537',S537);
+fill('gtravel','travel537',ST537);
+</script>
+</body>
+</html>
