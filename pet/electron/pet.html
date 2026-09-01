@@ -222,7 +222,7 @@
       <button class="action-btn" data-act="vocab" title="背单词"><span class="icon">📚</span><span class="txt">背词</span></button>
     </div>
   </div>
-  <div class="hint">拖动 · 单击撸猫 · 双击喂食 · 右键菜单 · W招手/D跳舞/J跳跃/S害羞/P逗猫棒/C切换宠物</div>
+  <div class="hint">拖动 · 单击撸猫 · 双击喂食 · 右键菜单 · W招手/D跳舞/J跳跃/S害羞/P逗猫棒/C切换宠物/B度假/T旅行</div>
   <div class="panel" id="panel"></div>
   <div class="toy" id="toy" style="display:none">🧶</div>
   <div class="pet" id="pet">
@@ -234,7 +234,7 @@
 
 <script>
 (() => {
-  const PET_NAMES = { cheese:'起司', leopard:'豹貓', abyssinian:'阿比', '537':'537' };
+  const PET_NAMES = { cheese:'起司', leopard:'豹貓', abyssinian:'阿比', '537':'537', travel537:'旅行537', sailor537:'美少女戰士537' };
   const SPRITES = {
     cheese: {
       idle:'../sprites/cheese/idle.png', happy:'../sprites/cheese/happy.png', love:'../sprites/cheese/love.png',
@@ -262,12 +262,32 @@
       angry:'../sprites/537/angry.png', surprise:'../sprites/537/surprise.png', eat:'../sprites/537/eat.png',
       sleep:'../sprites/537/sleep.png', roll:'../sprites/537/roll.png', hang:'../sprites/537/hang.png',
       wave:'../sprites/537/wave.png', shy:'../sprites/537/shy.png', jump:'../sprites/537/jump.png',
-      dance:'../sprites/537/dance.png'
+      dance:'../sprites/537/dance.png',
+      beach:'../sprites/537/beach.png',
+      travel:'../sprites/537/travel.png'
+    },
+    'travel537': {
+      idle:'../sprites/travel537/idle.png',
+      happy:'../sprites/travel537/happy.png', love:'../sprites/travel537/love.png',
+      angry:'../sprites/travel537/angry.png', surprise:'../sprites/travel537/surprise.png', eat:'../sprites/travel537/eat.png',
+      sleep:'../sprites/travel537/sleep.png', roll:'../sprites/travel537/roll.png', hang:'../sprites/travel537/hang.png',
+      wave:'../sprites/travel537/wave.png', shy:'../sprites/travel537/shy.png', jump:'../sprites/travel537/jump.png',
+      dance:'../sprites/travel537/dance.png',
+      beach:'../sprites/travel537/beach.png', travel:'../sprites/travel537/travel.png'
+    },
+    'sailor537': {
+      idle:'../sprites/sailor537/idle.png',
+      happy:'../sprites/sailor537/happy.png', love:'../sprites/sailor537/love.png',
+      angry:'../sprites/sailor537/angry.png', surprise:'../sprites/sailor537/surprise.png', eat:'../sprites/sailor537/eat.png',
+      sleep:'../sprites/sailor537/sleep.png', roll:'../sprites/sailor537/roll.png', hang:'../sprites/sailor537/hang.png',
+      wave:'../sprites/sailor537/wave.png', shy:'../sprites/sailor537/shy.png', jump:'../sprites/sailor537/jump.png',
+      dance:'../sprites/sailor537/dance.png',
+      beach:'../sprites/sailor537/beach.png', travel:'../sprites/sailor537/travel.png'
     }
   };
   let currentPet = 'cheese';
-  function spritePath(state){ return SPRITES[currentPet][state] || SPRITES.cheese[state]; }
-  const MOOD_LABEL = {idle:'发呆',happy:'开心',love:'比心',angry:'生气',surprise:'惊讶',eat:'干饭',sleep:'睡觉',roll:'打滚',hang:'被拎起',walk:'散步',wave:'招手',shy:'害羞',jump:'兴奋跳',dance:'跳舞'};
+  function spritePath(state){ return SPRITES[currentPet][state] || SPRITES.cheese[state] || SPRITES[currentPet].idle; }
+  const MOOD_LABEL = {idle:'发呆',happy:'开心',love:'比心',angry:'生气',surprise:'惊讶',eat:'干饭',sleep:'睡觉',roll:'打滚',hang:'被拎起',walk:'散步',wave:'招手',shy:'害羞',jump:'兴奋跳',dance:'跳舞',beach:'度假',travel:'旅行'};
   const TALK = ['喵~','今天也要加油呀','在想小鱼干...','主人主人~','摸摸我嘛','窗外有鸟!','好无聊哦','困了...','起司在此!','嘿嘿~','一起玩吗?','想喝奶奶','发呆 ing','心情 nice'];
   const PET_LINES = ['好舒服~ 继续!','再摸一下~','喵呜~ 好喜欢','蹭蹭你~','咕噜咕噜~'];
   const FEED_LINES = ['好吃好吃!','谢谢主人~','咔嚓咔嚓~','饱饱的~','还要还要!'];
@@ -340,7 +360,9 @@
     else if (e.key === 's' || e.key === 'S'){ stopWalk(); doShy(); }
     else if (e.key === 'p' || e.key === 'P'){ stopWalk(); doPlay(); }
     else if (e.key === 'm' || e.key === 'M'){ CFG.sound = !CFG.sound; saveCfg(); say(CFG.sound ? '喵~ 声音开啦' : '静音啦'); }
-    else if (e.key === 'c' || e.key === 'C'){ stopWalk(); const order = ['cheese','leopard','abyssinian','537']; switchPet(order[(order.indexOf(currentPet)+1)%order.length]); }
+    else if (e.key === 'c' || e.key === 'C'){ stopWalk(); const order = ['cheese','leopard','abyssinian','537','travel537','sailor537']; switchPet(order[(order.indexOf(currentPet)+1)%order.length]); }
+    else if (e.key === 'b' || e.key === 'B'){ stopWalk(); setMood('beach', 5000); say('三亚度假中~ 🥥'); }
+    else if (e.key === 't' || e.key === 'T'){ stopWalk(); setMood('travel', 5000); say('出发旅行咯~ 🧳'); }
   });
 
   // 状态
@@ -831,8 +853,10 @@
     else if (act === 'pet-leopard') switchPet('leopard');
     else if (act === 'pet-abyssinian') switchPet('abyssinian');
     else if (act === 'pet-537') switchPet('537');
+    else if (act === 'pet-travel537') switchPet('travel537');
+    else if (act === 'pet-sailor537') switchPet('sailor537');
     else if (act === 'pet-next'){
-      const order = ['cheese','leopard','abyssinian','537'];
+      const order = ['cheese','leopard','abyssinian','537','travel537','sailor537'];
       switchPet(order[(order.indexOf(currentPet)+1)%order.length]);
     }
     else if (act === 'goout') doTravel();
