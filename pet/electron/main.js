@@ -305,6 +305,8 @@ ipcMain.on('pet-menu', () => {
       { label: '🐈 阿比', click: () => win.webContents.send('pet-act', 'pet-abyssinian') },
       { label: '🐰 537', click: () => win.webContents.send('pet-act', 'pet-537') },
       { label: '🌙 美少女战士537', click: () => win.webContents.send('pet-act', 'pet-sailor537') },
+      { label: '🧳 旅行537', click: () => win.webContents.send('pet-act', 'pet-travel537') },
+      { label: '🍞 麵包537', click: () => win.webContents.send('pet-act', 'pet-bread537') },
       { label: '⏭ 下一隻', click: () => win.webContents.send('pet-act', 'pet-next') },
     ]},
     { type: 'separator' },
