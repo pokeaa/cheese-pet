@@ -26,6 +26,9 @@
 <h2>旅行537（🧳）</h2>
 <div class="grid" id="gtravel"></div>
 
+<h2>麵包537（🍞）</h2>
+<div class="grid" id="gbread"></div>
+
 <script>
 const S537=[['idle','待機'],['happy','開心'],['love','愛心'],['angry','生氣'],['surprise','驚訝'],
 ['eat','吃東西'],['sleep','睡覺'],['roll','摔倒'],['hang','吊掛'],['wave','揮手'],
@@ -33,11 +36,15 @@ const S537=[['idle','待機'],['happy','開心'],['love','愛心'],['angry','生
 const ST537=[['idle','待機'],['happy','開心'],['love','愛心'],['angry','生氣'],['surprise','驚訝'],
 ['eat','吃東西'],['sleep','睡覺'],['roll','摔倒'],['hang','吊掛'],['wave','揮手'],
 ['shy','害羞'],['jump','跳'],['dance','跳舞'],['beach','度假'],['travel','旅行'],['walk','走路']];
+const SBREAD=[['idle','待機'],['happy','開心'],['love','愛心'],['angry','生氣'],['surprise','驚訝'],
+['eat','吃東西'],['sleep','睡覺'],['roll','摔倒'],['hang','吊掛'],['wave','揮手'],
+['shy','害羞'],['jump','跳'],['dance','跳舞'],['beach','度假'],['travel','旅行'],['walk','走路']];
 function fill(id,pet,arr){const g=document.getElementById(id);
   for(const[s,l]of arr){const c=document.createElement('div');c.className='cell';
-    c.innerHTML=`<img src="sprites/${pet}/${s}.png?v=20260901v"><div class="label">${l} (${s})</div>`;g.appendChild(c);}}
+    c.innerHTML=`<img src="sprites/${pet}/${s}.png?v=20260901w"><div class="label">${l} (${s})</div>`;g.appendChild(c);}}
 fill('g537','537',S537);
 fill('gtravel','travel537',ST537);
+fill('gbread','bread537',SBREAD);
 </script>
 </body>
 </html>

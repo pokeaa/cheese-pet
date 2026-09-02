@@ -47,7 +47,7 @@ function recolorOne(file) {
   console.log('recolored', path.basename(file));
 }
 
-const PETS = ['sailor537', '537', 'travel537', 'cheese', 'leopard', 'abyssinian'];
+const PETS = ['sailor537', '537', 'travel537', 'bread537', 'cheese', 'leopard', 'abyssinian'];
 const args = process.argv.slice(2);
 const pet = (args[0] && PETS.includes(args[0])) ? args.shift() : 'sailor537';
 const states = args.length ? args : ['sleep', 'roll'];
