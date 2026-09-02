@@ -19,7 +19,7 @@ const PETS = {
   leopard: ['idle', 'happy', 'sleep', 'surprise', 'eat', 'roll', 'angry', 'love', 'hang', 'wave', 'shy', 'jump', 'dance'],
   abyssinian: ['idle', 'happy', 'sleep', 'surprise', 'eat', 'roll', 'angry', 'love', 'hang', 'wave', 'shy', 'jump', 'dance'],
   sailor537: ['idle', 'happy', 'love', 'angry', 'surprise', 'eat', 'sleep', 'roll', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel'],
-  travel537: ['idle', 'happy', 'sleep', 'surprise', 'eat', 'roll', 'angry', 'love', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel'],
+  travel537: ['idle', 'happy', 'sleep', 'surprise', 'eat', 'roll', 'angry', 'love', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel', 'walk'],
   '537': ['idle', 'happy', 'love', 'angry', 'surprise', 'eat', 'sleep', 'roll', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel'],
   bread537: ['idle', 'happy', 'love', 'angry', 'surprise', 'eat', 'sleep', 'roll', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel', 'walk'],
 };
