@@ -310,6 +310,45 @@
   const PLAY_LINES = ['抓到啦!','来抓我呀~','喵! 逗猫棒是我的','左扑! 右扑!'];
   const STRETCH_LINES = ['伸个懒腰~','哈啊~ 睡醒啦','活动活动筋骨','新的一天~'];
 
+  // ---- 537 家族（537 / 美少女戰士537 / 旅行537 / 麵包537）專屬對話：自由奔放、元氣、擬聲詞風格 ----
+  const TALK_537 = ['呀哈~','嗚拉嗚拉!','咿呀——哈——!','哈？','噗嚕呀~','唔嗯...','今天也要元氣滿滿!','好無聊哦...','有好吃的嗎?','窗外有鳥! 衝呀!','睏了... ZZZ','發呆 ing','心情超 nice','嘿嘿~','一起玩嗎?','嗚拉~ 沒問題'];
+  const PET_LINES_537 = ['好舒服~ 繼續!','再摸一下~','呀哈~ 喜歡','蹭蹭你~','嗚拉嗚拉~'];
+  const FEED_LINES_537 = ['好吃好吃!','謝謝~','咔嚓咔嚓~','飽飽的~','還要還要!'];
+  const WAKE_SLEEP_537 = ['嗯... 再五分鐘...','ZZZ... 什麼事?','啊？還沒睡飽...'];
+  const WAKE_AWAKE_537 = ['呀哈! 在玩呢!','別打擾我!','哼! 生氣了!'];
+  const LOVE_LINES_537 = ['最喜歡你了 ♥','比心 ♥','mua~','愛你喲 ♥'];
+  const WAVE_LINES_537 = ['呀哈~ 你好!','來啦!','今天也一起加油吧!','嗚拉~ 你好'];
+  const SHY_LINES_537 = ['哎呀... 不要盯著我','(臉紅紅)','會不好意思的...','羞羞'];
+  const JUMP_LINES_537 = ['咿呀——哈——!','飛起來啦~','超開心!','耶~ 跳高高!'];
+  const DANCE_LINES_537 = ['一起跳舞吧~','扭一扭~','噠噠噠~','舞王登場!'];
+  const PLAY_LINES_537 = ['抓到啦!','來抓我呀~','呀! 是我的!','左撲! 右撲!'];
+  const STRETCH_LINES_537 = ['伸個懶腰~','哈啊~ 睡醒啦','活動筋骨','新的一天!'];
+  const FAMILY_537 = ['537','sailor537','travel537','bread537'];
+  function pick537(arr, arr537){ const p = FAMILY_537.includes(currentPet) ? arr537 : arr; return p[Math.floor(Math.random()*p.length)]; }
+  const DIALOG_537 = {
+    '喵~ 声音开啦': '呀哈~ 声音开啦',
+    '静音啦': '静音啦',
+    '三亚度假中~ 🥥': '度假中~ 🥥 呀哈！',
+    '出发旅行咯~ 🧳': '出发旅行咯~ 🧳 呜拉！',
+    '来抓逗猫棒呀~': '来抓我呀~',
+    '已经在睡啦~': 'ZZZ... 已经在睡啦',
+    '醒啦醒啦~': '呀哈~ 醒啦！',
+    '归位啦~': '回来啦~',
+    '主人回来啦~': '主人回来啦~ 呀哈！',
+    '派猫猫去旅行啦~ 带积分回来!': '去旅行啦~ 带积分回来！',
+    '我先藏起来啦~ 点托盘图标叫我': '我先藏起来啦~ 点托盘图标叫我',
+    '涨知识啦~': '呀哈~ 涨知识啦！',
+    '别慌，拆开做~': '咿呀哈~ 拆开做！',
+    '该休息啦~ 让我陪着你': '呀哈~ 休息啦！',
+    '休息好啦，满血复活 ⚡': '呀哈~ 满血复活 ⚡',
+    '💧 该喝水啦，喝口水再继续~': '💧 喝水喝水！再继续~',
+    '已打开 Outlook 邮件': 'Outlook 打开啦',
+    '好啦，我会盯着你休息~': '好啦~ 盯着你休息！',
+    '喵~ 我会叫啦': '呀哈~ 我会叫啦',
+    '这是你的积分小金库~': '积分小金库~',
+    '重新出发，加油~': '重新出发~ 呀哈！'
+  };
+
   for (const pet in SPRITES){ for (const k in SPRITES[pet]){ const im = new Image(); im.src = SPRITES[pet][k]; } }
 
   const pet = document.getElementById('pet');
@@ -394,9 +433,13 @@
     CFG.pet = pet;
     saveCfg();
     setMood(mood);
-    say('现在是' + PET_NAMES[pet] + '陪你了~');
+    say(FAMILY_537.includes(pet) ? '呀哈~ 现在是' + PET_NAMES[pet] + '陪你！' : '现在是' + PET_NAMES[pet] + '陪你了~');
   }
   function say(text, ms = 2200){
+    if (typeof text === 'string' && FAMILY_537.includes(currentPet)){
+      if (DIALOG_537[text]) text = DIALOG_537[text];
+      else if (text.endsWith('喵~')) text = text.slice(0, -2) + '嗚拉~';
+    }
     bubble.textContent = text;
     bubble.classList.add('show');
     clearTimeout(bubble._t);
@@ -483,7 +526,7 @@
     clearTimeout(toyTimer);
     doJump();
     meow();
-    say(PLAY_LINES[Math.floor(Math.random()*PLAY_LINES.length)]);
+    say(pick537(PLAY_LINES, PLAY_LINES_537));
     // 玩具被拍飞
     const dx = (Math.random()-.5)*300, dy = (Math.random()-.5)*200 - 80;
     toy.style.transition = 'transform .35s ease-out, opacity .35s';
@@ -581,7 +624,7 @@
     setMood('happy', 1000);
     setTimeout(() => setMood('love', 1400), 1000);
     burst(8, '💕');
-    say(PET_LINES[Math.floor(Math.random()*PET_LINES.length)]);
+    say(pick537(PET_LINES, PET_LINES_537));
     // 连续摸太多次会害羞
     petCount++;
     clearTimeout(petCountTimer);
@@ -599,7 +642,7 @@
     meow();
     setMood('eat', 4200);
     burst(6, '🍪', 40);
-    say(FEED_LINES[Math.floor(Math.random()*FEED_LINES.length)], 3000);
+    say(pick537(FEED_LINES, FEED_LINES_537), 3000);
     setTimeout(() => { setMood('happy', 1200); burst(4, '💕'); }, 4300);
     // 吃饱后兴奋跳一下
     setTimeout(() => { doJump(); }, 5800);
@@ -623,7 +666,7 @@
     busy = true;
     setMood('love', 1500);
     burst(10, '💖', 80);
-    say(LOVE_LINES[Math.floor(Math.random()*LOVE_LINES.length)]);
+    say(pick537(LOVE_LINES, LOVE_LINES_537));
     setTimeout(() => busy = false, 1700);
   }
   function doReset(){
@@ -639,14 +682,14 @@
     busy = true;
     setMood('wave', 1400);
     meow();
-    say(greet ? '主人回来啦~' : WAVE_LINES[Math.floor(Math.random()*WAVE_LINES.length)]);
+    say(greet ? '主人回来啦~' : pick537(WAVE_LINES, WAVE_LINES_537));
     setTimeout(() => { busy = false; }, 1600);
   }
   function doShy(){
     busy = true;
     setMood('shy', 1600);
     burst(5, '💗', 50);
-    say(SHY_LINES[Math.floor(Math.random()*SHY_LINES.length)]);
+    say(pick537(SHY_LINES, SHY_LINES_537));
     setTimeout(() => busy = false, 1800);
   }
   function doJump(){
@@ -655,7 +698,7 @@
     pet.classList.add('pop');
     setTimeout(() => pet.classList.remove('pop'), 900);
     meow();
-    say(JUMP_LINES[Math.floor(Math.random()*JUMP_LINES.length)]);
+    say(pick537(JUMP_LINES, JUMP_LINES_537));
     setTimeout(() => busy = false, 1100);
   }
   function doDance(){
@@ -670,7 +713,7 @@
       if (step >= 7){ clearInterval(sway); petInner.style.transform = ''; }
     }, 240);
     meow();
-    say(DANCE_LINES[Math.floor(Math.random()*DANCE_LINES.length)]);
+    say(pick537(DANCE_LINES, DANCE_LINES_537));
     setTimeout(() => { busy = false; setMood('idle'); }, 1900);
   }
   function doPlay(){ summonToy(); }
@@ -679,7 +722,7 @@
     busy = true;
     setMood('idle');
     pet.classList.add('stretch');
-    say(STRETCH_LINES[Math.floor(Math.random()*STRETCH_LINES.length)]);
+    say(pick537(STRETCH_LINES, STRETCH_LINES_537));
     setTimeout(() => { pet.classList.remove('stretch'); busy = false; }, 800);
   }
 
@@ -797,7 +840,7 @@
   function scheduleTalk(){
     setTimeout(() => {
       if (!busy && mood === 'idle'){
-        say(TALK[Math.floor(Math.random()*TALK.length)], 2400);
+        say(pick537(TALK, TALK_537), 2400);
         if (Math.random() < 0.35){
           const opts = ['happy','love','surprise','roll'];
           const m = opts[Math.floor(Math.random()*opts.length)];
