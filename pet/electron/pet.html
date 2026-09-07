@@ -1295,7 +1295,7 @@
     const pool = getLevelPool(n);
     if (!pool.length) return 0;
     const m = VOCAB.progress.mastered; let c = 0;
-    for (const w of pool){ if ((m[w.w] || 0) >= 3) c++; }
+    for (const w of pool){ if ((m[w.w] || 0) >= 2) c++; }
     return c / pool.length;
   }
   // 取本轮 10 词：错词本前3 + mastery 最低的词
@@ -1308,8 +1308,8 @@
     const sorted = pool.slice().sort((a,b) => ((m[a.w]||0) - (m[b.w]||0)) || (Math.random() - 0.5));
     const out = []; const used = new Set();
     for (const w of errInPool){ if (out.length < 3){ out.push(w); used.add(w.w); } }
-    // review: mastery 1-2 的词优先混入，帮助累加到 3
-    const review = sorted.filter(w => { const v = m[w.w]||0; return v > 0 && v < 3 && !used.has(w.w); }).slice(0, 3);
+    // review: mastery=1 的词优先混入，帮助累加到 2（已掌握阈值）
+    const review = sorted.filter(w => { const v = m[w.w]||0; return v > 0 && v < 2 && !used.has(w.w); }).slice(0, 3);
     for (const w of review){ out.push(w); used.add(w.w); }
     for (const w of sorted){ if (out.length >= 10) break; if (!used.has(w.w)){ out.push(w); used.add(w.w); } }
     for (let i = out.length-1; i>0; i--){ const j = Math.floor(Math.random()*(i+1)); [out[i],out[j]]=[out[j],out[i]]; }
@@ -1425,7 +1425,7 @@
       if (p.sinceCorrect === 10){ q.pendingTip = 'slang'; p.sinceCorrect = 0; }
       else if (p.sinceCorrect === 5){ q.pendingTip = 'grammar'; }
     } else {
-      p.mastered[w] = 0; p.sinceCorrect = 0; s.streak = 0; p.streak = 0;
+      p.mastered[w] = Math.max(0, (p.mastered[w]||0) - 1); p.sinceCorrect = 0; s.streak = 0; p.streak = 0;
       const eb = p.errorBank; const e = eb.find(x => x.w === w);
       if (e){ e.count = (e.count||0)+1; e.lastWrong = new Date().toLocaleDateString(); }
       else eb.push({ w, count: 1, lastWrong: new Date().toLocaleDateString() });
