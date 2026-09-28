@@ -291,12 +291,13 @@
       sleep:'../sprites/bread537/sleep.png', roll:'../sprites/bread537/roll.png', hang:'../sprites/bread537/hang.png',
       wave:'../sprites/bread537/wave.png', shy:'../sprites/bread537/shy.png', jump:'../sprites/bread537/jump.png',
       dance:'../sprites/bread537/dance.png',
-      beach:'../sprites/bread537/beach.png', travel:'../sprites/bread537/travel.png', walk:'../sprites/bread537/walk.png'
+      beach:'../sprites/bread537/beach.png', travel:'../sprites/bread537/travel.png', walk:'../sprites/bread537/walk.png',
+      pat:'../sprites/bread537/pat.png'
     }
   };
   let currentPet = 'cheese';
   function spritePath(state){ return SPRITES[currentPet][state] || SPRITES.cheese[state] || SPRITES[currentPet].idle; }
-  const MOOD_LABEL = {idle:'发呆',happy:'开心',love:'比心',angry:'生气',surprise:'惊讶',eat:'干饭',sleep:'睡觉',roll:'打滚',hang:'被拎起',walk:'散步',wave:'招手',shy:'害羞',jump:'兴奋跳',dance:'跳舞',beach:'度假',travel:'旅行'};
+  const MOOD_LABEL = {idle:'发呆',happy:'开心',love:'比心',angry:'生气',surprise:'惊讶',eat:'干饭',sleep:'睡觉',roll:'打滚',hang:'被拎起',walk:'散步',wave:'招手',shy:'害羞',jump:'兴奋跳',dance:'跳舞',beach:'度假',travel:'旅行',pat:'被摸摸头'};
   const TALK = ['喵~','今天也要加油呀','在想小鱼干...','主人主人~','摸摸我嘛','窗外有鸟!','好无聊哦','困了...','起司在此!','嘿嘿~','一起玩吗?','想喝奶奶','发呆 ing','心情 nice'];
   const PET_LINES = ['好舒服~ 继续!','再摸一下~','喵呜~ 好喜欢','蹭蹭你~','咕噜咕噜~'];
   const FEED_LINES = ['好吃好吃!','谢谢主人~','咔嚓咔嚓~','饱饱的~','还要还要!'];
@@ -621,7 +622,8 @@
   function doPet(){
     busy = true;
     meow();
-    setMood('happy', 1000);
+    // 麵包537 被摸摸頭 → 專屬 pat 姿勢，其他寵物走原本 happy
+    setMood(currentPet === 'bread537' ? 'pat' : 'happy', 1000);
     setTimeout(() => setMood('love', 1400), 1000);
     burst(8, '💕');
     say(pick537(PET_LINES, PET_LINES_537));

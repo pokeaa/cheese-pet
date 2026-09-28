@@ -21,7 +21,7 @@ const PETS = {
   sailor537: ['idle', 'happy', 'love', 'angry', 'surprise', 'eat', 'sleep', 'roll', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel'],
   travel537: ['idle', 'happy', 'sleep', 'surprise', 'eat', 'roll', 'angry', 'love', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel', 'walk'],
   '537': ['idle', 'happy', 'love', 'angry', 'surprise', 'eat', 'sleep', 'roll', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel'],
-  bread537: ['idle', 'happy', 'love', 'angry', 'surprise', 'eat', 'sleep', 'roll', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel', 'walk'],
+  bread537: ['idle', 'happy', 'love', 'angry', 'surprise', 'eat', 'sleep', 'roll', 'hang', 'wave', 'shy', 'jump', 'dance', 'beach', 'travel', 'walk', 'pat'],
 };
 
 // 每通道容差：纯洋红底用 18 足够紧，能保住猫身细节；同时包容轻微压缩/反锯齿
