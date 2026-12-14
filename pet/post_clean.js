@@ -4,7 +4,7 @@ const { PNG } = require('pngjs');
 const fs = require('fs');
 const path = require('path');
 
-const DIR = 'C:/Users/orion.luo/WorkBuddy/2026-08-24-14-24-00/pet/sprites/sailor537/';
+const DIR = './sprites/sailor537/';
 function nearWhite(r, g, b) {
   return r > 243 && g > 243 && b > 243;
 }

@@ -3,8 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const { PNG } = require('pngjs');
 
-const SPRITE_DIR = 'C:/Users/orion.luo/WorkBuddy/2026-08-24-14-24-00/pet/sprites/sailor537/';
-const SRC_DIR = 'C:/Users/orion.luo/WorkBuddy/2026-08-24-14-24-00/pet/generated-images/';
+const SPRITE_DIR = './sprites/sailor537/';
+const SRC_DIR = './generated-images/';
 const states = ['idle','happy','love','angry','surprise','eat','sleep','roll','hang','wave','shy','jump','dance','beach','travel'];
 
 // 站立型姿勢：腳應在底部；roll(蜷球)/hang(吊起) 例外
